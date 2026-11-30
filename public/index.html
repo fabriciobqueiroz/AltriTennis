@@ -229,6 +229,16 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .blab{display:flex;justify-content:space-between;padding:4px 14px 0;font-size:11.5px;color:var(--soft)}
 .demo{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:5;background:var(--ball);color:#10262d;font-size:13px;font-weight:600;padding:6px 14px;text-align:center}.demo button{border:0;background:none;font-weight:800;text-decoration:underline;padding:0 0 0 6px;color:inherit}
 .how{margin:0 14px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.how ul{margin:0 0 12px;padding-left:18px;font-size:14px}
+.adbn{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:12px 14px 2px;border:0;border-radius:14px;padding:12px 14px;background:var(--deep);color:#fff;text-align:left}.adbn .e{font-size:28px}.adbn b{display:block;font:800 20px/1.05 var(--C)}.adbn small{color:#cfe3e1}.adbn .ar{margin-left:auto;font-size:20px;color:var(--ball)}
+.adgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px 14px}
+.adc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:0;text-align:left;display:block;width:100%}
+.adc img,.adc .ph0{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--tint)}.adc .ph0{display:grid;place-items:center;font-size:40px}
+.adc div{padding:8px 10px}.adc b{display:block;font:800 19px var(--C);color:var(--acc)}.adc span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adc small{color:var(--soft);font-size:12px}
+.adc.sold{opacity:.55}.soldtag{display:inline-block;background:var(--ink);color:var(--bg);font:700 11px Barlow,system-ui,sans-serif;padding:2px 8px;border-radius:6px;vertical-align:2px}
+.cond{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--ball);color:#1c2a05;margin-left:4px}
+.addet{padding:12px 14px}.addet .pr{font:800 32px var(--C);color:var(--acc)}.addet h2{margin:2px 0 4px;font:800 25px/1.1 var(--C)}.addet p{white-space:pre-line;overflow-wrap:anywhere}
+.seller{display:flex;align-items:center;gap:10px;margin:10px 14px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.wa{background:#25d366!important;color:#fff!important}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -303,6 +313,19 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
   <textarea name="rules" placeholder="Regras (ex.: tênis apropriado, máximo 2 horários por semana, levar as bolas…)" maxlength="400"></textarea>
   <input type="tel" name="whats" placeholder="WhatsApp do responsável (opcional)" maxlength="20">
   <div class="two"><button type="button" class="btn ghost" data-act="close">Cancelar</button><button class="btn">Salvar quadra</button></div>
+  <p class="msg"></p>
+</form></div>
+
+<div class="sheet" id="asheet" hidden><form class="sbox" id="aform">
+  <div class="grab"></div><h2 id="atitle">Novo anúncio</h2>
+  <label class="pick"><input type="file" accept="image/*" multiple id="afile"><span id="apick">Fotos do item (até 5)</span></label>
+  <div class="thumbs" id="athumbs"></div>
+  <input type="text" name="title" placeholder="O que você está vendendo? (ex.: Raquete Babolat Pure Drive 300 g)" maxlength="80" required>
+  <div class="two"><input type="text" name="price" placeholder="Preço (R$)" inputmode="decimal" maxlength="12"><select name="cat" aria-label="Categoria"></select></div>
+  <div class="two"><select name="cond" aria-label="Estado"><option value="">Estado do item</option><option>Novo</option><option>Seminovo</option><option>Usado</option></select><input type="text" name="city" list="cities" placeholder="Cidade" maxlength="40"></div>
+  <textarea name="desc" placeholder="Descrição: tempo de uso, empunhadura, tamanho, se aceita troca…" maxlength="1000"></textarea>
+  <input type="tel" name="whats" placeholder="WhatsApp para contato" maxlength="20">
+  <div class="two"><button type="button" class="btn ghost" data-act="close">Cancelar</button><button class="btn">Publicar anúncio</button></div>
   <p class="msg"></p>
 </form></div>
 
@@ -426,7 +449,7 @@ const hero = `<svg class="hero" viewBox="0 0 400 200" aria-hidden="true"><defs><
 <path d="M92 142 H308" stroke="#10262d" stroke-width="4"/><path d="M92 142 V128 M308 142 V128" stroke="#10262d" stroke-width="3"/><path d="M92 129 H308" stroke="#fff" stroke-width="2"/>
 <circle cx="236" cy="104" r="9" fill="#cddf3a"/><path d="M229 99 q7 5 0 11M243 98 q-7 6 0 12" stroke="#fff" stroke-width="1.4" fill="none"/></svg>`;
 
-const S = {posts:[], likes:[], going:[], comments:[], follows:[], saves:[], profiles:{}, reports:[], matches:[], courts:[], bookings:[], seeking:[], verified:{},
+const S = {posts:[], likes:[], going:[], comments:[], follows:[], saves:[], profiles:{}, reports:[], matches:[], courts:[], bookings:[], seeking:[], ads:[], verified:{}, adq:'', adcat:'',
   me:null, route:{t:'home'}, stack:[], feed:'all', q:'', tTab:'next', qTab:'list', ptab:'grid', rkScope:String(new Date().getFullYear()), rkLvl:'', editing:false,
   menu:null, burst:null, tap:null, cpost:null, canEdit:false, db:null, status:'loading', files:[], seen:0, demo:false, day:null};
 try { S.seen = Number(localStorage.getItem('altri-seen')) || 0; } catch (e) {}
@@ -707,6 +730,43 @@ function ranking() {
     <li><b>Derrota:</b> 2 pontos se ganhou pelo menos um set, 1 ponto por ter jogado.</li>
     <li>O jogo só conta depois que o adversário <b>confirmar o placar</b>.</li><li>A temporada vai de janeiro a dezembro; a aba Geral soma tudo.</li></ul></details>`;
 }
+/* ---------- classificados ---------- */
+const ADCATS = [['Raquetes', '🎾'], ['Calçados', '👟'], ['Roupas', '👕'], ['Bolas', '🟡'], ['Cordas e grips', '🧵'], ['Raqueteiras e bolsas', '🎒'], ['Acessórios', '⌚'], ['Equipamentos', '🏟️'], ['Outros', '📦']];
+const catIc = c => (ADCATS.find(x => x[0] === c) || [0, '📦'])[1];
+const brl = v => typeof v === 'number' && isFinite(v) ? v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: v % 1 ? 2 : 0}) : 'A combinar';
+const parsePrice = x => { x = String(x || '').replace(/[^\d,.]/g, ''); if (!x) return null; if (x.includes(',')) x = x.replace(/\./g, '').replace(',', '.'); const n = Number(x); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+const adsVisible = () => S.ads.filter(a => !isBlocked(a.author));
+function adCard(a) { const im = (a.imgs || [])[0];
+  return `<button class="adc${a.sold ? ' sold' : ''}" data-act="ad" data-id="${esc(a.id)}">${im ? `<img ${src(im)} alt="" loading="lazy">` : `<span class="ph0">${catIc(a.cat)}</span>`}<div><b>${a.sold ? '<span class="soldtag">VENDIDO</span>' : esc(brl(a.price))}</b><span>${esc(a.title)}</span><small>${esc([a.cond, a.city, ago(a.created)].filter(Boolean).join(' · '))}</small></div></button>`; }
+const adBanner = () => { const n = adsVisible().filter(a => !a.sold).length; return `<button class="adbn" data-act="ads"><span class="e">🛒</span><span><b>Classificados</b><small>${n ? n + (n === 1 ? ' item à venda' : ' itens à venda') + ': raquetes, tênis, bolas…' : 'Anuncie raquetes, tênis e itens do esporte'}</small></span><span class="ar">›</span></button>`; };
+function adsView() {
+  const q = S.adq.trim().toLowerCase(), cat = S.adcat;
+  let list = adsVisible().slice().sort((a, b) => (!!a.sold - !!b.sold) || (b.created - a.created));
+  if (cat === '__mine') list = list.filter(a => a.author === S.me); else if (cat) list = list.filter(a => a.cat === cat);
+  if (q) list = list.filter(a => [a.title, a.desc, a.city, a.cat, a.cond].join(' ').toLowerCase().includes(q));
+  return `<form class="srch" id="adsf"><input type="search" name="q" placeholder="Buscar nos classificados" autocomplete="off"></form>
+  <div class="chips"><button class="btn sm${cat ? ' ghost' : ''}" data-act="adcat" data-f="">Tudo</button>${ADCATS.map(([c, e]) => `<button class="btn sm${cat === c ? '' : ' ghost'}" data-act="adcat" data-f="${esc(c)}">${e} ${esc(c)}</button>`).join('')}<button class="btn sm${cat === '__mine' ? '' : ' ghost'}" data-act="adcat" data-f="__mine">Meus anúncios</button></div>
+  <div class="pbtns"><button class="btn" data-act="adnew">+ Anunciar</button></div>
+  ${list.length ? `<div class="adgrid">${list.map(adCard).join('')}</div>` : `<p class="note">${S.ads.length ? 'Nada encontrado com esse filtro.' : 'Nenhum anúncio ainda. Que tal anunciar aquela raquete parada no armário?'}</p>`}`;
+}
+function adView(id) {
+  const a = S.ads.find(x => x.id === id); if (!a) return '<p class="note">Este anúncio foi removido.</p>';
+  const own = a.author === S.me, phone = a.whats || prof(a.author).whats, imgs = a.imgs || [];
+  const md = imgs.length ? `<div class="media"><div class="car" data-id="ad-${esc(a.id)}">${imgs.map(i => `<img ${src(i)} alt="" draggable="false">`).join('')}</div>${imgs.length > 1 ? `<span class="cnt">1/${imgs.length}</span><button class="cbtn l" data-act="cprev" aria-label="Anterior">‹</button><button class="cbtn r" data-act="cnext" aria-label="Próxima">›</button>` : ''}</div>${imgs.length > 1 ? `<div class="dots">${imgs.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`
+    : `<div class="vcover" style="display:grid;place-items:center;font-size:72px">${catIc(a.cat)}</div>`;
+  return md + `<div class="addet"><div class="pr">${a.sold ? '<span class="soldtag" style="font-size:16px">VENDIDO</span>' : esc(brl(a.price))}${a.cond ? `<span class="cond">${esc(a.cond)}</span>` : ''}</div><h2>${esc(a.title)}</h2>
+    <small style="color:var(--soft)">${esc([a.cat, a.city, 'publicado ' + ago(a.created)].filter(Boolean).join(' · '))}</small>${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div>
+  <div class="seller">${av(a.author, 44)}<button class="who" data-act="prof" data-uid="${esc(a.author)}"><b>${esc(nm(a.author))}</b>${seal(a.author)}<small>${esc(sub2(a.author) || 'Vendedor')}</small></button></div>
+  <div class="pbtns">${!own && !a.sold ? (waLink(phone) ? `<button class="btn wa" data-act="adwa" data-id="${esc(a.id)}">Chamar no WhatsApp</button>` : '<p class="note" style="margin:0">O vendedor não deixou WhatsApp. Chame pelo perfil dele.</p>') : ''}
+    ${own ? `<button class="btn ghost" data-act="adedit" data-id="${esc(a.id)}">Editar</button><button class="btn ghost" data-act="adsold" data-id="${esc(a.id)}">${a.sold ? 'Reativar' : 'Marcar como vendido'}</button>` : `<button class="btn ghost" data-act="adreport" data-id="${esc(a.id)}">Denunciar</button>`}</div>
+  ${own || S.canEdit ? `<div class="pbtns"><button class="btn ghost" data-act="addel" data-id="${esc(a.id)}">${own ? 'Apagar anúncio' : 'Remover anúncio (moderação)'}</button></div>` : ''}`;
+}
+function openAd(a) { if (!need()) return; const f = $('#aform'); f.reset(); S.adEdit = a ? a.id : null; S.adFiles = [];
+  $('#atitle').textContent = a ? 'Editar anúncio' : 'Novo anúncio'; $('#athumbs').innerHTML = a ? (a.imgs || []).map(i => `<img ${src(i)} alt="">`).join('') : ''; $('#apick').textContent = a && (a.imgs || []).length ? 'Trocar as fotos (até 5)' : 'Fotos do item (até 5)';
+  f.elements.cat.innerHTML = '<option value="">Categoria</option>' + ADCATS.map(([c]) => `<option>${esc(c)}</option>`).join('');
+  if (a) { for (const k of ['title', 'cat', 'cond', 'city', 'desc', 'whats']) f.elements[k].value = a[k] || ''; f.elements.price.value = typeof a.price === 'number' ? String(a.price).replace('.', ',') : ''; }
+  else { f.elements.city.value = prof(S.me).city || ''; f.elements.whats.value = prof(S.me).whats || ''; if (S.adcat && S.adcat !== '__mine') f.elements.cat.value = S.adcat; }
+  showSheet('asheet'); loadImgs($('#asheet')); }
 function explore() {
   const q = S.q.trim().toLowerCase();
   if (q) { const ps = people().filter(u => [nm(u), prof(u).condo, prof(u).city, prof(u).level].join(' ').toLowerCase().includes(q)), cs = S.courts.filter(c => [c.name, c.condo, c.city].join(' ').toLowerCase().includes(q));
@@ -717,7 +777,7 @@ function explore() {
   const me = prof(S.me), near = people().filter(u => me.condo && prof(u).condo === me.condo), lvl = people().filter(u => me.level && prof(u).level === me.level && !near.includes(u)), rest = people().filter(u => !near.includes(u) && !lvl.includes(u));
   const grid = S.posts.filter(p => imgsOf(p).length || isEv(p)).slice(0, 60);
   return `<form class="srch" id="sf"><input type="search" name="q" placeholder="Buscar jogadores, condomínios, quadras" autocomplete="off"></form>
-  ${near.length ? `<h2 class="sec">Do seu condomínio</h2>${sugCards(near)}` : ''}${lvl.length ? `<h2 class="sec">Da sua classe</h2>${sugCards(lvl)}` : ''}${rest.length ? `<h2 class="sec">Jogadores</h2>${sugCards(rest)}` : ''}
+  ${adBanner()}${near.length ? `<h2 class="sec">Do seu condomínio</h2>${sugCards(near)}` : ''}${lvl.length ? `<h2 class="sec">Da sua classe</h2>${sugCards(lvl)}` : ''}${rest.length ? `<h2 class="sec">Jogadores</h2>${sugCards(rest)}` : ''}
   ${grid.length ? `<h2 class="sec">Fotos e torneios</h2><div class="grid">${grid.map(tile).join('')}</div>` : ''}`;
 }
 function activity() {
@@ -776,7 +836,7 @@ function profile(uid) {
     out += list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : `<p class="note">${tab === 'grid' ? 'Nenhuma publicação ainda.' : 'Toque no marcador de um post para salvar aqui.'}</p>`; }
   if (own && S.canEdit) {
     out += `<div class="pbtns" style="margin-top:12px"><button class="btn" data-act="panel">📊 Painel do app</button></div><h2 class="sec">Pedidos de organizador</h2>` + ((S.orgReqs || []).filter(q => !isVer(q.uid)).map(q => `<div class="rep"><b>${esc(nm(q.uid))}</b> pediu autorização para divulgar torneios.<div><button class="btn sm" data-act="prof" data-uid="${esc(q.uid)}">Ver perfil</button><button class="btn sm" data-act="approve" data-uid="${esc(q.uid)}">Autorizar</button><button class="btn sm ghost" data-act="deny" data-uid="${esc(q.uid)}">Recusar</button></div></div>`).join('') || '<p class="note">Nenhum pedido pendente.</p>');
-    out += `<h2 class="sec">Moderação</h2>` + (S.reports.map(rp => { const p = S.posts.find(x => x.id === rp.post); return `<div class="rep"><b>${esc(nm(rp.by))}</b> denunciou ${p ? `a publicação de <b>${esc(nm(p.author))}</b>: “${esc((p.caption || (p.event && p.event.name) || 'sem legenda').slice(0, 80))}”` : 'uma publicação já removida'}<div>${p ? `<button class="btn sm" data-act="post" data-id="${esc(p.id)}">Ver</button><button class="btn sm" data-act="del" data-id="${esc(p.id)}">Remover</button>` : ''}<button class="btn sm ghost" data-act="dismiss" data-id="${esc(rp.id)}">Ignorar</button></div></div>`; }).join('') || '<p class="note">Nenhuma denúncia pendente.</p>');
+    out += `<h2 class="sec">Moderação</h2>` + (S.reports.map(rp => { if (rp.kind === 'ad') { const ad = S.ads.find(x => x.id === rp.post); return `<div class="rep"><b>${esc(nm(rp.by))}</b> denunciou ${ad ? `o anúncio de <b>${esc(nm(ad.author))}</b>: “${esc(ad.title)}”` : 'um anúncio já removido'}<div>${ad ? `<button class="btn sm" data-act="ad" data-id="${esc(ad.id)}">Ver</button>` : ''}<button class="btn sm ghost" data-act="dismiss" data-id="${esc(rp.id)}">Ignorar</button></div></div>`; } const p = S.posts.find(x => x.id === rp.post); return `<div class="rep"><b>${esc(nm(rp.by))}</b> denunciou ${p ? `a publicação de <b>${esc(nm(p.author))}</b>: “${esc((p.caption || (p.event && p.event.name) || 'sem legenda').slice(0, 80))}”` : 'uma publicação já removida'}<div>${p ? `<button class="btn sm" data-act="post" data-id="${esc(p.id)}">Ver</button><button class="btn sm" data-act="del" data-id="${esc(p.id)}">Remover</button>` : ''}<button class="btn sm ghost" data-act="dismiss" data-id="${esc(rp.id)}">Ignorar</button></div></div>`; }).join('') || '<p class="note">Nenhuma denúncia pendente.</p>');
   }
   return out;
 }
@@ -818,7 +878,7 @@ const lfVals = () => { const f = $('#lf'); return f ? [f.elements.email.value.tr
 
 /* ---------- moldura ---------- */
 const actCount = () => pendingForMe().length + [...S.likes.filter(l => l.user !== S.me && (S.posts.some(p => p.id === l.post && p.author === S.me))), ...S.comments.filter(c => c.author !== S.me && S.posts.some(p => p.id === c.post && p.author === S.me)), ...S.follows.filter(f => f.to === S.me)].filter(x => (x.created || 0) > S.seen).length;
-const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
+const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
 function header() {
   const r = S.route;
   if (!S.me) return `<span class="logo"><img src="logo-512.png" alt="">ALTRI<i>TENNIS</i></span>`;
@@ -839,10 +899,12 @@ function render() {
   const cars = [...document.querySelectorAll('.car')].map(c => [c.dataset.id, c.scrollLeft]), dd = document.querySelector('.days'), dx = dd ? dd.scrollLeft : 0;
   const r = S.route;
   $('#main').innerHTML = !S.me ? (S.status === 'login' ? (CONFIG_OK ? login() : setup()) : '<p class="note">Carregando…</p>') : r.t === 'home' ? home() : r.t === 'torneios' ? torneios() : r.t === 'quadras' ? quadras() : r.t === 'ranking' ? ranking() : r.t === 'explore' ? explore() : r.t === 'act' ? activity() : r.t === 'prof' ? profile(r.uid) : r.t === 'fol' ? folList(r.uid, r.m) : r.t === 'court' ? courtView(r.id) : r.t === 'panel' ? panel() :
+    r.t === 'ads' ? adsView() : r.t === 'ad' ? adView(r.id) :
     r.t === 'post' ? ((p => p ? postCard(p) : '<p class="note">Esta publicação foi removida.</p>')(S.posts.find(p => p.id === r.id))) : '';
   for (const [k, vals] of keep) { const f = [...document.querySelectorAll('#main form')].find(x => fk(x) === k); if (f) { vals.forEach(([n, v]) => { if (f.elements[n]) f.elements[n].value = v; }); if (ak && ak[0] === k && f.elements[ak[1]]) f.elements[ak[1]].focus({preventScroll: true}); } }
   const sf = $('#sf'); if (sf && !keep.some(k => k[0] === 'sf')) sf.elements.q.value = S.q;
   const cq = $('#cqf'); if (cq && !keep.some(k => k[0] === 'cqf')) cq.elements.q.value = S.cq || '';
+  const af = $('#adsf'); if (af && !keep.some(k => k[0] === 'adsf')) af.elements.q.value = S.adq || '';
   for (const [id, x] of cars) { const c = document.querySelector(`.car[data-id="${CSS.escape(id)}"]`); if (c) { c.scrollLeft = x; dots(c); } }
   const nd = document.querySelector('.days'); if (nd) { nd.scrollLeft = dx; }
   $('#top').innerHTML = header(); $('#nav').innerHTML = nav();
@@ -885,6 +947,7 @@ function openS(fn) { S.sheetFn = fn; fn(); showSheet('ssheet'); loadImgs($('#sbo
 function kindsSheet() { openS(() => { $('#sbox').innerHTML = `<div class="grab"></div><h2>O que você quer fazer?</h2><div class="kinds">
   <button data-act="newfoto"><span class="e">📸</span><span><b>Postar foto</b><small>Do jogo, da turma, da quadra</small></span></button>
   <button data-act="newmatch"><span class="e">🎾</span><span><b>Lançar resultado</b><small>Soma pontos no ranking depois da confirmação</small></span></button>
+  <button data-act="newad"><span class="e">🛒</span><span><b>Anunciar nos classificados</b><small>Raquete, tênis, bolas, roupas…</small></span></button>
   <button data-act="qlist"><span class="e">📅</span><span><b>Marcar quadra</b><small>Escolha a quadra e o horário</small></span></button>
   ${canEv() ? '<button data-act="newtorneio"><span class="e">🏆</span><span><b>Divulgar torneio</b><small>Data, local, categorias e inscrição</small></span></button>' : ''}</div>`; }); }
 function openFoto() { if (!need()) return; S.files = []; $('#pform').reset(); $('#pthumbs').innerHTML = ''; $('#ppick').textContent = 'Escolher fotos (até 5)'; showSheet('psheet'); }
@@ -974,6 +1037,7 @@ async function deleteAccount(pass) {
   for (const b of S.bookings.filter(b => b.user !== me && (b.players || []).includes(me))) { try { await S.db.doc('bookings/' + b.id).update({players: b.players.filter(x => x !== me)}); } catch (e) {} }
   for (const c of S.courts.filter(c => c.owner === me)) { await del('courts/' + c.id); if (String(c.cover || '').startsWith('fs:')) await del('images/' + c.cover.slice(3)); }
   for (const m of S.matches.filter(m => m.a === me && m.status !== 'ok')) await del('matches/' + m.id);
+  for (const ad of S.ads.filter(x => x.author === me)) { await del('ads/' + ad.id); for (const im of ad.imgs || []) if (String(im).startsWith('fs:')) await del('images/' + im.slice(3)); }
   await del('orgRequests/' + key(me)); await del('blocks/' + key(me));
   const pr = prof(me); if (String(pr.avatar || '').startsWith('fs:')) await del('images/' + pr.avatar.slice(3));
   await del('profiles/' + key(me)); msg('Apagando a conta de login…'); await FB.deleteUser(u);
@@ -1035,6 +1099,17 @@ document.addEventListener('click', async e => {
     case 'bdel': { if (t.dataset.ok !== '1') { t.dataset.ok = '1'; t.textContent = 'Toque de novo para cancelar'; break; } try { await S.db.doc('bookings/' + id).delete(); toast('Horário liberado'); closeSheet($('#ssheet')); } catch (er) { toast(errMsg(er, 'Não foi possível cancelar.')); } break; }
     case 'bshare': { const b = S.bookings.find(x => x.id === id); if (b) shareBooking(b); break; }
     case 'bresult': { const b = S.bookings.find(x => x.id === id); closeSheet($('#ssheet')); if (!b) break; openMatch((b.players || []).find(x => x !== S.me)); const f = $('#mform'); f.elements.date.value = b.date; f.elements.court.value = b.court; break; }
+    case 'newad': closeSheet($('#ssheet')); openAd(null); break;
+    case 'ads': if (S.route.t !== 'ads') go({t: 'ads'}); break;
+    case 'ad': go({t: 'ad', id}); break;
+    case 'adcat': S.adcat = t.dataset.f; render(); break;
+    case 'adnew': openAd(null); break;
+    case 'adedit': openAd(S.ads.find(x => x.id === id)); break;
+    case 'adwa': { const ad = S.ads.find(x => x.id === id); if (ad) openWa(`Oi! Vi seu anúncio no Altri Tennis: ${ad.title}${typeof ad.price === 'number' ? ' (' + brl(ad.price) + ')' : ''}. Ainda está disponível?`, ad.whats || prof(ad.author).whats); break; }
+    case 'adsold': { const ad = S.ads.find(x => x.id === id); if (!ad || ad.author !== S.me) break; try { await S.db.doc('ads/' + id).update({sold: !ad.sold}); toast(ad.sold ? 'Anúncio reativado' : 'Marcado como vendido'); } catch (er) { toast(errMsg(er, 'Não foi possível atualizar.')); } break; }
+    case 'addel': { const ad = S.ads.find(x => x.id === id); if (!ad) break; if (t.dataset.ok !== '1') { t.dataset.ok = '1'; t.textContent = 'Toque de novo para apagar'; break; }
+      try { await S.db.doc('ads/' + id).delete(); for (const im of ad.imgs || []) if (String(im).startsWith('fs:')) { try { await S.db.doc('images/' + im.slice(3)).delete(); } catch (er) {} } toast('Anúncio apagado'); if (S.route.t === 'ad') back(); } catch (er) { toast(errMsg(er, 'Não foi possível apagar.')); } break; }
+    case 'adreport': if (need()) { try { await S.db.collection('reports').add({post: id, kind: 'ad', by: S.me, created: Date.now()}); toast('Denúncia enviada aos moderadores'); } catch (er) { toast('Não foi possível denunciar.'); } } break;
     case 'qnew': openCourt(null); break;
     case 'qedit': openCourt(courtOf(id)); break;
     case 'qshare': { const c = courtOf(id); if (c) openWa(`🎾 ${c.name} · ${c.condo || ''}\nVeja os horários livres e marque pelo Altri Tennis: ${APP_URL}#quadra-${c.id}`); break; }
@@ -1077,10 +1152,11 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('keydown', e => { if ($('#story').hidden) return; if (e.key === 'ArrowRight') nextStory(); else if (e.key === 'ArrowLeft') prevStory(); else if (e.key === 'Escape') closeStory(); });
-document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (e.target.name === 'oq') renderOpp(); });
+document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (e.target.name === 'oq') renderOpp(); });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'pfile') { const fs = [...el.files].slice(0, 5); S.files = fs; $('#pthumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#ppick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Escolher fotos (até 5)'; }
+  if (el.id === 'afile') { const fs = [...el.files].slice(0, 5); S.adFiles = fs; $('#athumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#apick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Fotos do item (até 5)'; }
   if (el.id === 'tfile' && el.files[0]) { S.tPoster = el.files[0]; $('#tposter').outerHTML = `<img class="qimg" id="tposter" style="width:56px;height:56px" src="${URL.createObjectURL(el.files[0])}" alt="">`; $('#tpostertxt').textContent = 'Cartaz escolhido · toque para trocar'; }
   if (el.id === 'qfile' && el.files[0]) { S.qCover = el.files[0]; $('#qcoverprev').outerHTML = `<img class="qimg" id="qcoverprev" style="width:56px;height:56px" src="${URL.createObjectURL(el.files[0])}" alt="">`; $('#qcovertxt').textContent = 'Foto escolhida · toque para trocar'; }
   if (el.name === 'avatar' && el.files[0]) { S.pfAv = {file: el.files[0], url: URL.createObjectURL(el.files[0])}; render(); }
@@ -1091,7 +1167,7 @@ document.addEventListener('submit', async e => {
   const btn = f.querySelector('button:not([type=button])'), busy = on => { if (btn) btn.disabled = on; };
   const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
   if (f.id === 'lf') { const [em, pw] = lfVals(); FB.signInWithEmailAndPassword(FB.auth, em, pw).catch(lmsg); return; }
-  if (f.id === 'sf' || f.id === 'cqf' || !need()) return;
+  if (f.id === 'sf' || f.id === 'cqf' || f.id === 'adsf' || !need()) return;
   try {
     if (f.id === 'pform') { if (!S.files.length) return msg('Escolha pelo menos uma foto.'); busy(true); const imgs = [];
       for (let i = 0; i < S.files.length; i++) { msg(`Enviando foto ${i + 1} de ${S.files.length}…`); imgs.push(await upload(S.files[i])); }
@@ -1107,6 +1183,14 @@ document.addEventListener('submit', async e => {
       busy(true); const imgs = []; if (S.tPoster) { msg('Enviando o cartaz…'); imgs.push(await upload(S.tPoster, 1600)); }
       const event = {name: v('name'), date: v('date'), end: v('end'), time: v('time'), city: v('city'), place: v('place'), cats: v('cats'), fee: v('fee'), prize: v('prize'), link, vagas: Number(v('vagas')) || 0};
       await S.db.collection('posts').add({author: S.me, kind: 'torneio', imgs, caption: v('caption'), event, created: Date.now()}); closeSheet($('#tsheet')); S.tTab = 'next'; tab('torneios'); toast('Torneio publicado!'); }
+    else if (f.id === 'aform') { if (!v('title')) return msg('Diga o que você está vendendo.'); if (!v('cat')) return msg('Escolha a categoria.');
+      const price = parsePrice(v('price')); if (v('price') && price === null) return msg('O preço não parece válido. Use só números, ex.: 450');
+      busy(true); const old = S.adEdit ? S.ads.find(x => x.id === S.adEdit) : null; let imgs = old ? old.imgs || [] : [];
+      if (S.adFiles.length) { const ni = []; for (let i = 0; i < S.adFiles.length; i++) { msg(`Enviando foto ${i + 1} de ${S.adFiles.length}…`); ni.push(await upload(S.adFiles[i])); }
+        for (const im of imgs) if (String(im).startsWith('fs:')) { try { await S.db.doc('images/' + im.slice(3)).delete(); } catch (er) {} } imgs = ni; }
+      const d = {author: S.me, title: v('title'), price, cat: v('cat'), cond: v('cond'), city: v('city'), desc: v('desc'), whats: v('whats'), imgs, sold: old ? !!old.sold : false, created: old ? old.created : Date.now()};
+      if (old) { await S.db.doc('ads/' + old.id).set(d); closeSheet($('#asheet')); toast('Anúncio atualizado'); }
+      else { const r = await S.db.collection('ads').add(d); closeSheet($('#asheet')); S.adcat = ''; go({t: 'ad', id: r.id}); toast('Anúncio publicado!'); } }
     else if (f.id === 'qform') { if (!v('name') || !v('condo')) return msg('Preencha o nome da quadra e o condomínio.'); if (hm2m(v('close')) <= hm2m(v('open'))) return msg('O horário de fechar precisa ser depois do de abrir.');
       busy(true); const old = S.qEdit ? courtOf(S.qEdit) : null; let cover = old ? old.cover || '' : ''; if (S.qCover) { msg('Enviando a foto…'); cover = await upload(S.qCover); }
       const d = {owner: old ? old.owner : S.me, name: v('name'), condo: v('condo'), city: v('city'), surface: v('surface'), address: v('address'), open: v('open') || '07:00', close: v('close') || '22:00', slot: Number(v('slot')) || 60, lights: !!v('lights'), rules: v('rules'), whats: v('whats'), cover, created: old ? old.created : Date.now()};
@@ -1139,7 +1223,7 @@ let unsubs = [];
 function applyBlocks() { const r = S.raw || {}; S.posts = (r.posts || []).filter(p => !isBlocked(p.author)); S.comments = (r.comments || []).filter(c => !isBlocked(c.author)); }
 function startData(uid) {
   unsubs.forEach(f => { try { f(); } catch (e) {} }); unsubs = [];
-  Object.assign(S, {raw: {}, blocks: [], posts: [], likes: [], going: [], comments: [], follows: [], saves: [], profiles: {}, reports: [], matches: [], courts: [], bookings: [], seeking: [], verified: {}, stack: [], route: {t: 'home'}, editing: false, onboard: false, mver: 0});
+  Object.assign(S, {raw: {}, blocks: [], posts: [], likes: [], going: [], comments: [], follows: [], saves: [], profiles: {}, reports: [], matches: [], courts: [], bookings: [], seeking: [], ads: [], verified: {}, stack: [], route: {t: 'home'}, editing: false, onboard: false, mver: 0});
   const db = S.db, since = dayKey(Date.now() - 2 * 864e5);
   unsubs.push(sub(db.collection('posts').orderBy('created', 'desc').limit(300), d => { S.raw.posts = d; applyBlocks(); deep(); }));
   for (const c of ['likes', 'going', 'follows']) unsubs.push(sub(db.collection(c).limit(3000), d => { S[c] = d; }));
@@ -1149,6 +1233,7 @@ function startData(uid) {
   unsubs.push(sub(db.collection('courts').limit(300), d => { S.courts = d; deep(); }, true));
   unsubs.push(sub(db.collection('bookings').where('date', '>=', since).limit(3000), d => { S.bookings = d; }, true));
   unsubs.push(sub(db.collection('seeking').limit(1000), d => { S.seeking = d; }, true));
+  unsubs.push(sub(db.collection('ads').orderBy('created', 'desc').limit(500), d => { S.ads = d; }, true));
   unsubs.push(sub(db.collection('blocks').where('owner', '==', uid).limit(1), d => { S.blocks = (d[0] && d[0].uids) || []; applyBlocks(); S.mver++; }, true));
   unsubs.push(sub(db.collection('verified').limit(500), d => { S.verified = {}; d.forEach(x => { if (x.uid) S.verified[x.uid] = true; }); }, true));
   if (S.canEdit) { unsubs.push(sub(db.collection('orgRequests').limit(200), d => { S.orgReqs = d.filter(x => x.uid); }, true)); unsubs.push(sub(db.collection('reports').orderBy('created', 'desc').limit(200), d => { S.reports = d; }, true));
@@ -1169,6 +1254,14 @@ function deep() {
 }
 
 /* ---------- demonstração (dados de exemplo, só neste aparelho) ---------- */
+function seedAds() { const now = Date.now(), A = MOCK.data.ads = {};
+  [['rafa', 'Raquete Babolat Pure Drive 300 g', 650, 'Raquetes', 'Seminovo', 'Empunhadura L3, corda RPM Blast trocada mês passado. Acompanha capa.', 2],
+   ['mari', 'Tênis Asics Gel Resolution 9 nº 38', 380, 'Calçados', 'Usado', 'Solado clay, usei uns 3 meses. Ótimo estado.', 5],
+   ['diego', 'Caixa com 4 tubos de bolas Wilson US Open', 160, 'Bolas', 'Novo', 'Sobrou do torneio, lacradas.', 1],
+   ['fe', 'Raqueteira Head Tour 9R', 290, 'Raqueteiras e bolsas', 'Seminovo', 'Térmica, cabe 9 raquetes.', 9],
+   ['bruno', 'Máquina de bolas Tennis Tutor (usada)', 2800, 'Equipamentos', 'Usado', 'Funciona perfeitamente, bateria nova. Retirar no Bosque Azul.', 14],
+   ['carla', 'Overgrip Tourna Grip (10 unidades)', 70, 'Cordas e grips', 'Novo', '', 3]]
+  .forEach(([author, title, price, cat, cond, desc, d], i) => { A['ad' + i] = {author, title, price, cat, cond, desc, city: 'São José do Rio Preto', whats: '17999990000', imgs: [], sold: i === 3, created: now - d * 864e5}; }); }
 function seedDemo() {
   const D = MOCK.data = {}, now = Date.now(), day = n => dayKey(now + n * 864e5), y = (c, id, d) => ((D[c] = D[c] || {})[id] = d);
   const P = [['me', 'Você', '4ª classe', 'Residencial Bosque Azul', 'Destro'], ['rafa', 'Rafael Lima', '3ª classe', 'Residencial Bosque Azul', 'Destro'], ['mari', 'Mariana Costa', '4ª classe', 'Condomínio Vila Verde', 'Canhoto'],
@@ -1197,11 +1290,12 @@ function seedDemo() {
   for (const [u, p] of [['rafa', 'm_mt13'], ['bruno', 'm_mt13'], ['me', 't1'], ['mari', 'm_mt11'], ['fe', 'm_mt7']]) y('likes', p + '__' + u, {post: p, user: u, created: now - 7200e3});
   y('comments', 'c1', {post: 'm_mt13', author: 'ju', text: 'Que jogo! Tie-break no detalhe 👏', created: now - 3 * 3600e3}); y('comments', 'c2', {post: 't1', author: 'rafa', text: 'Inscrito na 3ª classe!', created: now - 20 * 3600e3});
   for (const [a, b] of [['me', 'rafa'], ['me', 'mari'], ['rafa', 'me'], ['fe', 'me'], ['bruno', 'rafa']]) y('follows', a + '__' + b, {from: a, to: b, created: now - 864e5 * 3});
+  seedAds();
 }
 function startDemo() {
   S.demo = true; S.db = mockDb(); S.canEdit = true; S.me = 'me'; S.authName = 'Você'; S.email = ''; S.status = 'loading';
   let ok = false; try { const s = localStorage.getItem('altri-demo'); if (s) { MOCK.data = JSON.parse(s); ok = !!(MOCK.data.profiles && MOCK.data.profiles.me); } } catch (e) {}
-  if (!ok) seedDemo();
+  if (!ok) seedDemo(); else if (!MOCK.data.ads) seedAds();
   startData('me');
 }
 

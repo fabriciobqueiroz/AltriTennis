@@ -84,6 +84,12 @@ service cloud.firestore {
         (resource.data.user == me() && only(['open', 'note', 'need', 'players', 'joinedAt']) && me() in data().players) || (only(['players', 'joinedAt']) && resource.data.open == true && data().players.size() == resource.data.players.size() + 1 && data().players.hasAll(resource.data.players) && me() in data().players && data().players.size() <= resource.data.need) || (only(['players', 'joinedAt']) && me() in resource.data.players && !(me() in data().players) && data().players.size() == resource.data.players.size() - 1 && resource.data.players.hasAll(data().players) && resource.data.user in data().players));
       allow delete: if signed() && (resource.data.user == me() || admin());
     }
+    match /ads/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().author == me() && data().title is string && data().title.size() > 0 && data().title.size() <= 80 && data().imgs is list && data().imgs.size() <= 5 && data().desc is string && data().desc.size() <= 1000;
+      allow update: if signed() && resource.data.author == me() && data().author == me() && data().title is string && data().title.size() > 0 && data().title.size() <= 80 && data().imgs is list && data().imgs.size() <= 5;
+      allow delete: if signed() && (resource.data.author == me() || admin());
+    }
     match /blocks/{uid} {
       allow read: if signed() && resource.data.owner == me();
       allow create, update: if signed() && uid == me() && data().owner == me() && data().uids is list && data().uids.size() <= 500;
