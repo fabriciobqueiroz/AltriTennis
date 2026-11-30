@@ -90,6 +90,11 @@ service cloud.firestore {
       allow update: if signed() && resource.data.author == me() && data().author == me() && data().title is string && data().title.size() > 0 && data().title.size() <= 80 && data().imgs is list && data().imgs.size() <= 5;
       allow delete: if signed() && (resource.data.author == me() || admin());
     }
+    match /brackets/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && data().post == id && data().cats is list && data().cats.size() <= 20 && (admin() || (org() && get(/databases/$(database)/documents/posts/$(id)).data.author == me()));
+      allow delete: if signed() && (admin() || get(/databases/$(database)/documents/posts/$(id)).data.author == me());
+    }
     match /blocks/{uid} {
       allow read: if signed() && resource.data.owner == me();
       allow create, update: if signed() && uid == me() && data().owner == me() && data().uids is list && data().uids.size() <= 500;

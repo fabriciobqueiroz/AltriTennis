@@ -239,6 +239,19 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .addet{padding:12px 14px}.addet .pr{font:800 32px var(--C);color:var(--acc)}.addet h2{margin:2px 0 4px;font:800 25px/1.1 var(--C)}.addet p{white-space:pre-line;overflow-wrap:anywhere}
 .seller{display:flex;align-items:center;gap:10px;margin:10px 14px;padding:10px;border:1px solid var(--line);border-radius:12px}
 .wa{background:#25d366!important;color:#fff!important}
+.ahead{padding:14px 14px 6px}.ahead h2{margin:0;font:800 28px/1.05 var(--C)}.ahead p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.brk{display:flex;gap:12px;overflow-x:auto;padding:4px 14px 18px;scrollbar-width:thin}
+.rnd{flex:none;width:196px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.rnd h4{margin:0;font:800 15px var(--C);color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.bm{display:block;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;text-align:left;padding:0;width:100%}
+.bm.edit{border-color:var(--acc);box-shadow:0 1px 4px #12748922}
+.pl{display:flex;align-items:center;gap:5px;padding:6px 8px;font-size:14px;min-height:33px}.pl+.pl{border-top:1px solid var(--line)}
+.pl .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl.w .n{font-weight:700}.pl.l{color:var(--soft)}.pl.me .n{color:var(--acc);font-weight:700}.pl.bye{color:var(--soft);font-style:italic}
+.pl small{color:var(--soft);font-size:11px}.pl .g{font:800 15px var(--C);font-variant-numeric:tabular-nums;letter-spacing:1.5px;white-space:nowrap}.pl.w .g{color:var(--acc)}
+.bm .wh{display:block;font-size:11.5px;color:var(--soft);padding:3px 8px;background:var(--tint)}
+.champ{display:flex;align-items:center;gap:12px;margin:8px 14px 10px;padding:14px;border-radius:14px;background:var(--deep);color:#fff}.champ .e{font-size:34px}.champ small{display:block;color:#cfe3e1;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}.champ b{font:800 26px/1.05 var(--C);color:var(--ball)}
+.brlist{display:grid;max-height:240px;overflow:auto;margin:0 14px 8px;border:1px solid var(--line);border-radius:12px}.brlist .row{padding:8px 10px}
+.brform{display:flex;gap:8px;padding:0 14px 8px}.brform input{flex:1}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -449,7 +462,7 @@ const hero = `<svg class="hero" viewBox="0 0 400 200" aria-hidden="true"><defs><
 <path d="M92 142 H308" stroke="#10262d" stroke-width="4"/><path d="M92 142 V128 M308 142 V128" stroke="#10262d" stroke-width="3"/><path d="M92 129 H308" stroke="#fff" stroke-width="2"/>
 <circle cx="236" cy="104" r="9" fill="#cddf3a"/><path d="M229 99 q7 5 0 11M243 98 q-7 6 0 12" stroke="#fff" stroke-width="1.4" fill="none"/></svg>`;
 
-const S = {posts:[], likes:[], going:[], comments:[], follows:[], saves:[], profiles:{}, reports:[], matches:[], courts:[], bookings:[], seeking:[], ads:[], verified:{}, adq:'', adcat:'',
+const S = {posts:[], likes:[], going:[], comments:[], follows:[], saves:[], profiles:{}, reports:[], matches:[], courts:[], bookings:[], seeking:[], ads:[], brackets:[], verified:{}, adq:'', adcat:'', brq:'', brCat:null,
   me:null, route:{t:'home'}, stack:[], feed:'all', q:'', tTab:'next', qTab:'list', ptab:'grid', rkScope:String(new Date().getFullYear()), rkLvl:'', editing:false,
   menu:null, burst:null, tap:null, cpost:null, canEdit:false, db:null, status:'loading', files:[], seen:0, demo:false, day:null};
 try { S.seen = Number(localStorage.getItem('altri-seen')) || 0; } catch (e) {}
@@ -622,7 +635,7 @@ function postCard(p) {
     <button class="ib" data-act="menu" data-id="${esc(p.id)}" aria-label="Opções">${I.dots}</button></header>
   ${S.menu === p.id ? `<div class="menu">${p.author === S.me ? `<button data-act="editcap" data-id="${esc(p.id)}">Editar legenda</button>${ev ? `<button data-act="editlink" data-id="${esc(p.id)}">${p.event.link ? 'Editar link de inscrição' : 'Adicionar link de inscrição'}</button>` : ''}` : `<button data-act="report" data-id="${esc(p.id)}">Denunciar</button><button data-act="block" data-uid="${esc(p.author)}">Bloquear ${esc(first(p.author))}</button>`}${canDel ? `<button class="danger" data-act="del" data-id="${esc(p.id)}">Excluir</button>` : ''}<button data-act="menu" data-id="">Cancelar</button></div>` : ''}
   ${media(p)}
-  ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + seekBar(p) : ''}
+  ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + brBar(p) + seekBar(p) : ''}
   ${actsRow(p.id)}
   ${S.editCap === p.id ? `<form class="capf form" data-post="${esc(p.id)}"><textarea name="caption" maxlength="1500">${esc(p.caption || '')}</textarea><div class="two"><button type="button" class="btn ghost sm" data-act="editcap" data-id="${esc(p.id)}">Cancelar</button><button class="btn sm">Salvar legenda</button></div></form>`
     : p.caption ? `<p class="line" style="white-space:pre-line"><button class="lnk" data-act="prof" data-uid="${esc(p.author)}">${esc(nm(p.author))}</button> ${esc(p.caption)}</p>` : ''}
@@ -730,6 +743,85 @@ function ranking() {
     <li><b>Derrota:</b> 2 pontos se ganhou pelo menos um set, 1 ponto por ter jogado.</li>
     <li>O jogo só conta depois que o adversário <b>confirmar o placar</b>.</li><li>A temporada vai de janeiro a dezembro; a aba Geral soma tudo.</li></ul></details>`;
 }
+/* ---------- chaves do torneio (mata-mata) ---------- */
+const brOf = pid => S.brackets.find(b => b.id === pid);
+const brCats = pid => (brOf(pid) || {}).cats || [];
+const canBr = p => !!p && !!S.me && (p.author === S.me || S.canEdit);
+const brSize = n => { let s = 2; while (s < n) s *= 2; return s; };
+const seedOrder = size => { let a = [1]; while (a.length < size) { const m = a.length * 2; a = a.flatMap(x => [x, m + 1 - x]); } return a; };
+const brRounds = c => Math.round(Math.log2((c.draw || []).length || 2));
+const roundName = (r, R) => { const k = R - r; return k === 1 ? 'Final' : k === 2 ? 'Semifinal' : k === 3 ? 'Quartas de final' : k === 4 ? 'Oitavas de final' : 'Rodada ' + (r + 1); };
+function brEnt(c, r, m, side) { if (r === 0) { const v = c.draw[2 * m + side]; return v === undefined ? -1 : v; } return brWin(c, r - 1, 2 * m + side); }
+function brWin(c, r, m) { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1); if (a === -1 && b === -1) return -1; if (a === -1) return b; if (b === -1) return a; if (a === null || b === null) return null;
+  const x = (c.res || {})[r + '_' + m]; return x && x.a === a && x.b === b ? (x.w === 0 ? a : b) : null; }
+function brClean(c) { const R = brRounds(c); for (let r = 0; r < R; r++) for (const k of Object.keys(c.res || {})) { const [rr, mm] = k.split('_').map(Number); if (rr !== r) continue; const x = c.res[k]; if (x.a !== brEnt(c, rr, mm, 0) || x.b !== brEnt(c, rr, mm, 1)) delete c.res[k]; } }
+function doDraw(c) { const n = c.players.length, size = brSize(n), idx = c.players.map((_, i) => i);
+  const seeded = idx.filter(i => c.players[i].seed).sort((a, b) => c.players[a].seed - c.players[b].seed), rest = idx.filter(i => !c.players[i].seed);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  const ranks = [...seeded, ...rest]; c.draw = seedOrder(size).map(k => k <= n ? ranks[k - 1] : -1); c.res = {}; c.when = {}; }
+const plName = (c, i) => i === -1 ? 'BYE' : i === null ? 'A definir' : (c.players[i] || {}).n || '?';
+const brChamp = c => c.draw ? brWin(c, brRounds(c) - 1, 0) : null;
+async function mutBr(pid, fn, ok) { const cats = JSON.parse(JSON.stringify(brCats(pid))); if (fn(cats) === false) return false;
+  try { await S.db.doc('brackets/' + pid).set({post: pid, owner: (brOf(pid) || {}).owner || S.me, cats, updated: Date.now()}); if (ok) toast(ok); return true; }
+  catch (er) { toast(errMsg(er, 'Não foi possível salvar a chave.')); return false; } }
+function brBar(p) { const cats = brCats(p.id), can = canBr(p); if (!cats.length && !can) return '';
+  const drawn = cats.filter(c => c.draw).length, np = cats.reduce((s, c) => s + c.players.length, 0);
+  return `<button class="seekb" data-act="draw" data-id="${esc(p.id)}">🏆 <span>${cats.length ? `<b>Chaves</b> · ${cats.length} ${cats.length === 1 ? 'categoria' : 'categorias'} · ${np} ${np === 1 ? 'inscrito' : 'inscritos'}${drawn ? ` · ${drawn === cats.length ? 'chaves sorteadas' : drawn + ' sorteada' + (drawn > 1 ? 's' : '')}` : ''}` : '<b>Montar chaves</b>: categorias, inscritos e sorteio'}</span><span class="ar">›</span></button>`; }
+function bmBox(c, r, m, can, pid) {
+  const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1), k = r + '_' + m, x = (c.res || {})[k], ok = x && x.a === a && x.b === b, w = brWin(c, r, m), ready = a !== null && b !== null && a >= 0 && b >= 0;
+  const line = (i, side) => { const pl = i >= 0 ? c.players[i] : null, g = ok ? (x.wo ? (x.w === side ? 'W.O.' : '') : (side === 0 ? x.s1 : x.s2).join(' ')) : '';
+    const cls = i === -1 ? ' bye' : w !== null && w >= 0 && i >= 0 && (ok || a === -1 || b === -1) ? (w === i ? ' w' : ' l') : '';
+    return `<div class="pl${cls}${pl && pl.u && pl.u === S.me ? ' me' : ''}">${pl && pl.seed ? `<small>${pl.seed}</small>` : ''}<span class="n">${esc(plName(c, i))}</span><span class="g">${esc(g)}</span></div>`; };
+  const wh = (c.when || {})[k], ed = can && ready, tag = ed ? 'button' : 'div';
+  return `<${tag} class="bm${ed ? ' edit' : ''}"${ed ? ` data-act="brm" data-id="${esc(pid)}" data-r="${r}" data-m="${m}"` : ''}>${line(a, 0)}${line(b, 1)}${wh && !ok ? `<span class="wh">🕒 ${esc(wh)}</span>` : ''}</${tag}>`; }
+function drawView(pid) {
+  const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return '<p class="note">Este torneio foi removido.</p>';
+  const ev = p.event, cats = brCats(pid), can = canBr(p), c = cats.find(x => x.id === S.brCat) || cats[0];
+  let out = `<div class="ahead"><h2>${esc(ev.name)}</h2><p>${esc([fdate(ev.date) + (ev.end && ev.end !== ev.date ? ' a ' + fdate(ev.end) : ''), ev.place || ev.city].filter(Boolean).join(' · '))}</p></div>`;
+  if (cats.length || can) out += `<div class="chips">${cats.map(x => `<button class="btn sm${c && x.id === c.id ? '' : ' ghost'}" data-act="brcat" data-f="${esc(x.id)}">${esc(x.name)}${x.draw ? ' 🏆' : ''}</button>`).join('')}${can ? '<button class="btn sm ghost" data-act="brnewcat">+ Categoria</button>' : ''}</div>`;
+  if (!c) return out + (can ? emptyBox('Monte as chaves', 'Crie as categorias (ex.: 3ª classe, Duplas mistas), inscreva os jogadores e sorteie a chave de mata-mata.', '+ Criar categoria', 'brnewcat') : '<p class="note">O organizador ainda não montou as chaves deste torneio.</p>');
+  const n = c.players.length;
+  if (!c.draw) {
+    out += `<h2 class="sec">Inscritos · ${esc(c.name)} (${n})</h2>`;
+    if (can) { const q = S.brq.trim().toLowerCase(), have = new Set(c.players.map(x => x.u).filter(Boolean));
+      const sug = q ? [S.me, ...people()].filter(u => u && !have.has(u) && nm(u).toLowerCase().includes(q)).slice(0, 8) : [];
+      out += `<form class="brform" id="brf"><input type="search" name="q" placeholder="Nome do jogador ou dupla (ex.: Ana / Bia)" autocomplete="off" maxlength="60"><button class="btn">Adicionar</button></form>
+      ${sug.length ? `<div class="brlist">${sug.map(u => `<button class="row" data-act="brpick" data-uid="${esc(u)}">${av(u, 34)}<span class="who"><b>${esc(nm(u))}</b><small>${esc(sub2(u) || 'No app')} · toque para inscrever</small></span></button>`).join('')}</div>` : ''}`; }
+    out += n ? c.players.map((pl, i) => `<div class="row">${pl.u ? av(pl.u, 38) : `<span class="av" style="--s:38px;--h:${hue(pl.n)}">${esc(pl.n.charAt(0).toUpperCase())}</span>`}<span class="who">${pl.u ? `<b>${esc(pl.n)}</b>` : `<b>${esc(pl.n)}</b>`}<small>${pl.seed ? 'Cabeça de chave nº ' + pl.seed : pl.u ? esc(sub2(pl.u) || 'No app') : 'Sem conta no app'}</small></span>
+      ${can ? `<button class="btn sm${pl.seed ? '' : ' ghost'}" data-act="brseed" data-id="${esc(pid)}" data-i="${i}" aria-label="Cabeça de chave">${pl.seed ? '★ ' + pl.seed : '☆'}</button><button class="ib" data-act="brrm" data-id="${esc(pid)}" data-i="${i}" aria-label="Remover">✕</button>` : ''}</div>`).join('')
+      : `<p class="note">${can ? 'Digite o nome acima. Quem tem conta no app aparece na lista para você tocar; quem não tem, é só escrever o nome e tocar em Adicionar.' : 'Ninguém inscrito ainda.'}</p>`;
+    if (can) { const gl = goingOf(pid).map(g => g.user).filter(u => !c.players.some(x => x.u === u));
+      out += `${n >= 2 ? `<p class="note">Toque na ☆ para escolher os cabeças de chave: eles ficam em lados opostos da chave e pegam os BYEs primeiro. Com ${n} inscritos a chave é de ${brSize(n)}${brSize(n) > n ? `, com ${brSize(n) - n} BYE${brSize(n) - n > 1 ? 's' : ''}` : ''}.</p>` : ''}
+      <div class="pbtns">${gl.length ? `<button class="btn ghost" data-act="brgoing" data-id="${esc(pid)}">+ Quem marcou "Vou jogar" (${gl.length})</button>` : ''}<button class="btn" data-act="brdraw" data-id="${esc(pid)}"${n < 2 ? ' disabled' : ''}>🎲 Sortear chave</button></div>
+      <div class="pbtns"><button class="btn ghost" data-act="brren" data-id="${esc(pid)}">Renomear categoria</button><button class="btn ghost" style="color:#c03030" data-act="brdelcat" data-id="${esc(pid)}">Apagar categoria</button></div>`; }
+    else out += '<p class="note">A chave desta categoria ainda não foi sorteada.</p>';
+    return out;
+  }
+  const R = brRounds(c), ch = brChamp(c);
+  if (ch !== null && ch >= 0) out += `<div class="champ"><span class="e">🏆</span><span><small>Campeão · ${esc(c.name)}</small><b>${esc(plName(c, ch))}</b></span></div>`;
+  out += `<div class="brk">${[...Array(R)].map((_, r) => `<div class="rnd"><h4>${roundName(r, R)}</h4>${[...Array(c.draw.length >> (r + 1))].map((_, m) => bmBox(c, r, m, can, pid)).join('')}</div>`).join('')}</div>`;
+  out += can ? `<p class="note">Toque num jogo com borda azul para lançar o placar, o W.O. ou o horário. Quem vence avança sozinho na chave. Estes jogos não contam no ranking.</p>` : '';
+  out += `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button>${can ? `<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
+  return out;
+}
+function brCatSheet(pid, ren) { openS(() => { const p = S.posts.find(x => x.id === pid), c = ren ? brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0] : null;
+  const have = new Set(brCats(pid).map(x => x.name.toLowerCase())), sug = ren ? [] : String((p && p.event.cats) || '').split(/[,;·]|\s+e\s+/).map(s => s.trim()).filter(s => s && s.length <= 40 && !have.has(s.toLowerCase()));
+  $('#sbox').innerHTML = `<div class="grab"></div><h2>${ren ? 'Renomear categoria' : 'Nova categoria'}</h2><form id="brcf" class="form" style="padding:0" data-pid="${esc(pid)}"${ren && c ? ` data-cid="${esc(c.id)}"` : ''}>
+    <input type="text" name="name" maxlength="40" placeholder="Ex.: 3ª classe, Duplas mistas, Feminino" value="${esc(c ? c.name : '')}" required>
+    ${sug.length ? `<div class="chips" style="padding:0;flex-wrap:wrap">${sug.map(s => `<button type="button" class="btn sm ghost" data-act="brsug" data-f="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
+    <div class="two"><button type="button" class="btn ghost" data-act="sclose2">Cancelar</button><button class="btn">${ren ? 'Salvar' : 'Criar categoria'}</button></div><p class="msg"></p></form>`; }); }
+function brResSheet(pid, cid, r, m) { openS(() => { const c = brCats(pid).find(x => x.id === cid); if (!c || !c.draw) { $('#sbox').innerHTML = '<p class="note">Esta chave mudou.</p>'; return; }
+  const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1), k = r + '_' + m, x = (c.res || {})[k], ok = x && x.a === a && x.b === b, an = plName(c, a), bn = plName(c, b), sv = (s, i) => ok && !x.wo && x[s][i] !== undefined ? x[s][i] : '';
+  $('#sbox').innerHTML = `<div class="grab"></div><h2>${roundName(r, brRounds(c))}</h2><p class="sub">${esc(c.name)}</p>
+  <form id="brrf" class="form" style="padding:0" data-pid="${esc(pid)}" data-cid="${esc(cid)}" data-r="${r}" data-m="${m}">
+    <div class="sethd"><span></span><span>${esc(an)}</span><span>${esc(bn)}</span></div>
+    ${[1, 2, 3].map(i => `<div class="setin"><span>${i}º set</span><input type="number" name="a${i}" min="0" max="20" inputmode="numeric" value="${sv('s1', i - 1)}"${i === 3 ? ' placeholder="–"' : ''}><input type="number" name="b${i}" min="0" max="20" inputmode="numeric" value="${sv('s2', i - 1)}"${i === 3 ? ' placeholder="–"' : ''}></div>`).join('')}
+    <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" name="wo" style="width:22px;min-height:22px"${ok && x.wo ? ' checked' : ''}> Vitória por W.O.</label>
+    <label class="l">Quem venceu por W.O.<select name="wow"><option value="0"${ok && x.wo && x.w === 0 ? ' selected' : ''}>${esc(an)}</option><option value="1"${ok && x.wo && x.w === 1 ? ' selected' : ''}>${esc(bn)}</option></select></label>
+    <label class="l">Quando e onde (opcional)<input type="text" name="when" maxlength="60" placeholder="Ex.: Sáb 9h · Quadra 2" value="${esc((c.when || {})[k] || '')}"></label>
+    <div class="two"><button type="button" class="btn ghost" data-act="sclose2">Cancelar</button><button class="btn">Salvar</button></div>
+    ${ok ? `<button type="button" class="btn ghost" data-act="brclear" data-id="${esc(pid)}" data-f="${esc(cid)}" data-r="${r}" data-m="${m}">Apagar resultado</button>` : ''}<p class="msg"></p></form>`; }); }
+
 /* ---------- classificados ---------- */
 const ADCATS = [['Raquetes', '🎾'], ['Calçados', '👟'], ['Roupas', '👕'], ['Bolas', '🟡'], ['Cordas e grips', '🧵'], ['Raqueteiras e bolsas', '🎒'], ['Acessórios', '⌚'], ['Equipamentos', '🏟️'], ['Outros', '📦']];
 const catIc = c => (ADCATS.find(x => x[0] === c) || [0, '📦'])[1];
@@ -878,7 +970,7 @@ const lfVals = () => { const f = $('#lf'); return f ? [f.elements.email.value.tr
 
 /* ---------- moldura ---------- */
 const actCount = () => pendingForMe().length + [...S.likes.filter(l => l.user !== S.me && (S.posts.some(p => p.id === l.post && p.author === S.me))), ...S.comments.filter(c => c.author !== S.me && S.posts.some(p => p.id === c.post && p.author === S.me)), ...S.follows.filter(f => f.to === S.me)].filter(x => (x.created || 0) > S.seen).length;
-const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
+const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', draw: 'Chaves', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
 function header() {
   const r = S.route;
   if (!S.me) return `<span class="logo"><img src="logo-512.png" alt="">ALTRI<i>TENNIS</i></span>`;
@@ -899,7 +991,7 @@ function render() {
   const cars = [...document.querySelectorAll('.car')].map(c => [c.dataset.id, c.scrollLeft]), dd = document.querySelector('.days'), dx = dd ? dd.scrollLeft : 0;
   const r = S.route;
   $('#main').innerHTML = !S.me ? (S.status === 'login' ? (CONFIG_OK ? login() : setup()) : '<p class="note">Carregando…</p>') : r.t === 'home' ? home() : r.t === 'torneios' ? torneios() : r.t === 'quadras' ? quadras() : r.t === 'ranking' ? ranking() : r.t === 'explore' ? explore() : r.t === 'act' ? activity() : r.t === 'prof' ? profile(r.uid) : r.t === 'fol' ? folList(r.uid, r.m) : r.t === 'court' ? courtView(r.id) : r.t === 'panel' ? panel() :
-    r.t === 'ads' ? adsView() : r.t === 'ad' ? adView(r.id) :
+    r.t === 'draw' ? drawView(r.id) : r.t === 'ads' ? adsView() : r.t === 'ad' ? adView(r.id) :
     r.t === 'post' ? ((p => p ? postCard(p) : '<p class="note">Esta publicação foi removida.</p>')(S.posts.find(p => p.id === r.id))) : '';
   for (const [k, vals] of keep) { const f = [...document.querySelectorAll('#main form')].find(x => fk(x) === k); if (f) { vals.forEach(([n, v]) => { if (f.elements[n]) f.elements[n].value = v; }); if (ak && ak[0] === k && f.elements[ak[1]]) f.elements[ak[1]].focus({preventScroll: true}); } }
   const sf = $('#sf'); if (sf && !keep.some(k => k[0] === 'sf')) sf.elements.q.value = S.q;
@@ -1017,6 +1109,7 @@ async function toggle(col, id, on, data) { const r = S.db.doc(col + '/' + key(id
 const like = id => toggle('likes', id + '__' + S.me, liked(id), {post: id, user: S.me, created: Date.now()});
 async function delPost(id) {
   const p = S.posts.find(x => x.id === id);
+  if (brOf(id)) { try { await S.db.doc('brackets/' + id).delete(); } catch (e) {} }
   try { await S.db.doc('posts/' + id).delete(); for (const im of p ? imgsOf(p) : []) if (String(im).startsWith('fs:')) { try { await S.db.doc('images/' + im.slice(3)).delete(); } catch (e) {} }
     toast('Publicação removida'); if (S.route.t === 'post') back(); } catch (e) { toast(errMsg(e, 'Não foi possível excluir.')); return; }
   for (const c of ['likes', 'going', 'comments', 'saves']) for (const d of S[c].filter(x => x.post === id)) { try { await S.db.doc(c + '/' + d.id).delete(); } catch (e) {} }
@@ -1100,6 +1193,34 @@ document.addEventListener('click', async e => {
     case 'bshare': { const b = S.bookings.find(x => x.id === id); if (b) shareBooking(b); break; }
     case 'bresult': { const b = S.bookings.find(x => x.id === id); closeSheet($('#ssheet')); if (!b) break; openMatch((b.players || []).find(x => x !== S.me)); const f = $('#mform'); f.elements.date.value = b.date; f.elements.court.value = b.court; break; }
     case 'newad': closeSheet($('#ssheet')); openAd(null); break;
+    case 'draw': if (inSheet) closeSheet(inSheet); S.brq = ''; S.brCat = null; go({t: 'draw', id}); break;
+    case 'brcat': S.brCat = t.dataset.f; S.brq = ''; render(); break;
+    case 'brnewcat': if (need()) brCatSheet(S.route.id, false); break;
+    case 'brren': brCatSheet(id, true); break;
+    case 'brsug': { const i = $('#brcf') && $('#brcf').elements.name; if (i) i.value = t.dataset.f; break; }
+    case 'brpick': { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0]; if (!c0) break; const cid = c0.id;
+      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (c.players.some(x => x.u === uid)) return false; c.players.push({n: nm(uid), u: uid}); })) { S.brq = ''; const f = $('#brf'); if (f) f.elements.q.value = ''; render(); } break; }
+    case 'brgoing': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id;
+      await mutBr(id, cs => { const c = cs.find(x => x.id === cid); goingOf(id).map(g => g.user).filter(u => !c.players.some(x => x.u === u)).forEach(u => c.players.push({n: nm(u), u})); }, 'Inscritos adicionados'); break; }
+    case 'brseed': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id, i = Number(t.dataset.i);
+      await mutBr(id, cs => { const c = cs.find(x => x.id === cid), p0 = c.players[i]; if (!p0) return false;
+        if (p0.seed) { const s = p0.seed; delete p0.seed; c.players.forEach(x => { if (x.seed > s) x.seed--; }); }
+        else { const mx = Math.max(0, ...c.players.map(x => x.seed || 0)); if (mx >= Math.max(2, brSize(c.players.length) / 2)) { toast('Já são cabeças de chave demais para essa chave.'); return false; } p0.seed = mx + 1; } }); break; }
+    case 'brrm': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id, i = Number(t.dataset.i);
+      await mutBr(id, cs => { const c = cs.find(x => x.id === cid), p0 = c.players[i]; if (!p0) return false; const s = p0.seed; c.players.splice(i, 1); if (s) c.players.forEach(x => { if (x.seed > s) x.seed--; }); }); break; }
+    case 'brdraw': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0 || c0.players.length < 2) break; const cid = c0.id;
+      await mutBr(id, cs => { doDraw(cs.find(x => x.id === cid)); }, 'Chave sorteada!'); break; }
+    case 'brundo': { if (t.dataset.ok !== '1') { t.dataset.ok = '1'; t.textContent = 'Toque de novo: apaga a chave e os placares'; break; } const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id;
+      await mutBr(id, cs => { const c = cs.find(x => x.id === cid); c.draw = null; c.res = {}; c.when = {}; }, 'Sorteio desfeito. Os inscritos continuam.'); break; }
+    case 'brdelcat': { if (t.dataset.ok !== '1') { t.dataset.ok = '1'; t.textContent = 'Toque de novo para apagar'; break; } const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id;
+      if (await mutBr(id, cs => { cs.splice(cs.findIndex(x => x.id === cid), 1); }, 'Categoria apagada')) { S.brCat = null; render(); } break; }
+    case 'brm': brResSheet(id, (brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]).id, Number(t.dataset.r), Number(t.dataset.m)); break;
+    case 'brclear': { const cid = t.dataset.f, k = t.dataset.r + '_' + t.dataset.m;
+      if (await mutBr(id, cs => { const c = cs.find(x => x.id === cid); if (!c || !c.res) return false; delete c.res[k]; brClean(c); }, 'Resultado apagado')) closeSheet($('#ssheet')); break; }
+    case 'brshare': { const p = S.posts.find(x => x.id === id), c = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!p || !c || !c.draw) break; const R = brRounds(c), ch = brChamp(c);
+      let cur = -1; for (let r = 0; r < R && cur < 0; r++) for (let m = 0; m < c.draw.length >> (r + 1); m++) { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1); if (a >= 0 && b >= 0 && brWin(c, r, m) === null) { cur = r; break; } }
+      const games = cur >= 0 ? [...Array(c.draw.length >> (cur + 1))].map((_, m) => [brEnt(c, cur, m, 0), brEnt(c, cur, m, 1), m]).filter(([a, b, m]) => a >= 0 && b >= 0 && brWin(c, cur, m) === null).map(([a, b, m]) => `• ${plName(c, a)} x ${plName(c, b)}${(c.when || {})[cur + '_' + m] ? ' (' + c.when[cur + '_' + m] + ')' : ''}`) : [];
+      openWa([`🏆 ${p.event.name} · ${c.name}`, ch !== null && ch >= 0 ? `Campeão: ${plName(c, ch)} 🎾` : '', games.length ? roundName(cur, R) + ':\n' + games.join('\n') : '', 'Veja a chave completa no Altri Tennis: ' + APP_URL + '#post-' + id].filter(Boolean).join('\n\n')); break; }
     case 'ads': if (S.route.t !== 'ads') go({t: 'ads'}); break;
     case 'ad': go({t: 'ad', id}); break;
     case 'adcat': S.adcat = t.dataset.f; render(); break;
@@ -1152,7 +1273,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('keydown', e => { if ($('#story').hidden) return; if (e.key === 'ArrowRight') nextStory(); else if (e.key === 'ArrowLeft') prevStory(); else if (e.key === 'Escape') closeStory(); });
-document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (e.target.name === 'oq') renderOpp(); });
+document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (f.id === 'brf') { S.brq = e.target.value; render(); } if (e.target.name === 'oq') renderOpp(); });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'pfile') { const fs = [...el.files].slice(0, 5); S.files = fs; $('#pthumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#ppick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Escolher fotos (até 5)'; }
@@ -1183,6 +1304,20 @@ document.addEventListener('submit', async e => {
       busy(true); const imgs = []; if (S.tPoster) { msg('Enviando o cartaz…'); imgs.push(await upload(S.tPoster, 1600)); }
       const event = {name: v('name'), date: v('date'), end: v('end'), time: v('time'), city: v('city'), place: v('place'), cats: v('cats'), fee: v('fee'), prize: v('prize'), link, vagas: Number(v('vagas')) || 0};
       await S.db.collection('posts').add({author: S.me, kind: 'torneio', imgs, caption: v('caption'), event, created: Date.now()}); closeSheet($('#tsheet')); S.tTab = 'next'; tab('torneios'); toast('Torneio publicado!'); }
+    else if (f.id === 'brf') { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0], name = v('q').replace(/\s+/g, ' '); if (!c0 || !name) return; const cid = c0.id;
+      const u = [S.me, ...people()].find(x => nm(x).toLowerCase() === name.toLowerCase());
+      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (c.players.length >= 128) { toast('Limite de 128 inscritos por categoria.'); return false; } if (c.players.some(x => (u && x.u === u) || x.n.toLowerCase() === name.toLowerCase())) { toast('Esse nome já está inscrito.'); return false; } c.players.push(u ? {n: nm(u), u} : {n: name}); })) { S.brq = ''; f.elements.q.value = ''; render(); const g = $('#brf'); if (g) g.elements.q.focus(); } }
+    else if (f.id === 'brcf') { const name = v('name'), pid = f.dataset.pid, cid = f.dataset.cid; if (!name) return msg('Dê um nome para a categoria.');
+      if (brCats(pid).some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== cid)) return msg('Já existe uma categoria com esse nome.');
+      const nid = cid || Math.random().toString(36).slice(2, 9);
+      if (await mutBr(pid, cs => { if (cid) { const c = cs.find(x => x.id === cid); if (c) c.name = name; } else { if (cs.length >= 20) { msg('Limite de 20 categorias.'); return false; } cs.push({id: nid, name, players: [], draw: null, res: {}, when: {}}); } })) { S.brCat = nid; S.brq = ''; closeSheet($('#ssheet')); render(); } }
+    else if (f.id === 'brrf') { const pid = f.dataset.pid, cid = f.dataset.cid, r = Number(f.dataset.r), m = Number(f.dataset.m), k = r + '_' + m, c0 = brCats(pid).find(x => x.id === cid); if (!c0) return;
+      const a = brEnt(c0, r, m, 0), b = brEnt(c0, r, m, 1), wo = f.elements.wo.checked, when = v('when'); let res = null;
+      if (wo) res = {a, b, s1: [], s2: [], w: Number(v('wow')) === 1 ? 1 : 0, wo: true};
+      else { const s1 = [], s2 = []; for (const i of [1, 2, 3]) { const x = v('a' + i), y = v('b' + i); if (x === '' && y === '') continue; if (x === '' || y === '') return msg(`Complete o placar do ${i}º set.`); const nx = Number(x), ny = Number(y); if (!(nx >= 0 && ny >= 0 && nx <= 20 && ny <= 20) || nx === ny) return msg(`O ${i}º set não pode terminar empatado.`); s1.push(nx); s2.push(ny); }
+        if (s1.length) { const wa = s1.filter((x, i) => x > s2[i]).length, wb = s1.length - wa; if (wa === wb) return msg('Os sets estão empatados: falta o set decisivo.'); res = {a, b, s1, s2, w: wa > wb ? 0 : 1, wo: false}; } }
+      busy(true);
+      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); c.res = c.res || {}; c.when = c.when || {}; if (res) c.res[k] = res; if (when) c.when[k] = when; else delete c.when[k]; brClean(c); }, res ? (r === brRounds(c0) - 1 ? 'Temos um campeão! 🏆' : 'Placar salvo. O vencedor avançou na chave.') : 'Horário salvo')) closeSheet($('#ssheet')); }
     else if (f.id === 'aform') { if (!v('title')) return msg('Diga o que você está vendendo.'); if (!v('cat')) return msg('Escolha a categoria.');
       const price = parsePrice(v('price')); if (v('price') && price === null) return msg('O preço não parece válido. Use só números, ex.: 450');
       busy(true); const old = S.adEdit ? S.ads.find(x => x.id === S.adEdit) : null; let imgs = old ? old.imgs || [] : [];
@@ -1223,7 +1358,7 @@ let unsubs = [];
 function applyBlocks() { const r = S.raw || {}; S.posts = (r.posts || []).filter(p => !isBlocked(p.author)); S.comments = (r.comments || []).filter(c => !isBlocked(c.author)); }
 function startData(uid) {
   unsubs.forEach(f => { try { f(); } catch (e) {} }); unsubs = [];
-  Object.assign(S, {raw: {}, blocks: [], posts: [], likes: [], going: [], comments: [], follows: [], saves: [], profiles: {}, reports: [], matches: [], courts: [], bookings: [], seeking: [], ads: [], verified: {}, stack: [], route: {t: 'home'}, editing: false, onboard: false, mver: 0});
+  Object.assign(S, {raw: {}, blocks: [], posts: [], likes: [], going: [], comments: [], follows: [], saves: [], profiles: {}, reports: [], matches: [], courts: [], bookings: [], seeking: [], ads: [], brackets: [], verified: {}, stack: [], route: {t: 'home'}, editing: false, onboard: false, mver: 0});
   const db = S.db, since = dayKey(Date.now() - 2 * 864e5);
   unsubs.push(sub(db.collection('posts').orderBy('created', 'desc').limit(300), d => { S.raw.posts = d; applyBlocks(); deep(); }));
   for (const c of ['likes', 'going', 'follows']) unsubs.push(sub(db.collection(c).limit(3000), d => { S[c] = d; }));
@@ -1234,6 +1369,7 @@ function startData(uid) {
   unsubs.push(sub(db.collection('bookings').where('date', '>=', since).limit(3000), d => { S.bookings = d; }, true));
   unsubs.push(sub(db.collection('seeking').limit(1000), d => { S.seeking = d; }, true));
   unsubs.push(sub(db.collection('ads').orderBy('created', 'desc').limit(500), d => { S.ads = d; }, true));
+  unsubs.push(sub(db.collection('brackets').limit(300), d => { S.brackets = d; }, true));
   unsubs.push(sub(db.collection('blocks').where('owner', '==', uid).limit(1), d => { S.blocks = (d[0] && d[0].uids) || []; applyBlocks(); S.mver++; }, true));
   unsubs.push(sub(db.collection('verified').limit(500), d => { S.verified = {}; d.forEach(x => { if (x.uid) S.verified[x.uid] = true; }); }, true));
   if (S.canEdit) { unsubs.push(sub(db.collection('orgRequests').limit(200), d => { S.orgReqs = d.filter(x => x.uid); }, true)); unsubs.push(sub(db.collection('reports').orderBy('created', 'desc').limit(200), d => { S.reports = d; }, true));
@@ -1262,6 +1398,13 @@ function seedAds() { const now = Date.now(), A = MOCK.data.ads = {};
    ['bruno', 'Máquina de bolas Tennis Tutor (usada)', 2800, 'Equipamentos', 'Usado', 'Funciona perfeitamente, bateria nova. Retirar no Bosque Azul.', 14],
    ['carla', 'Overgrip Tourna Grip (10 unidades)', 70, 'Cordas e grips', 'Novo', '', 3]]
   .forEach(([author, title, price, cat, cond, desc, d], i) => { A['ad' + i] = {author, title, price, cat, cond, desc, city: 'São José do Rio Preto', whats: '17999990000', imgs: [], sold: i === 3, created: now - d * 864e5}; }); }
+function seedBrackets() { const pl = (n, u, seed) => Object.assign({n}, u ? {u} : {}, seed ? {seed} : {});
+  const c3 = {id: 'c3', name: '3ª classe', players: [pl('Diego Rocha', 'diego', 1), pl('Rafael Lima', 'rafa', 2), pl('Juliana Prado', 'ju'), pl('Bruno Alves', 'bruno'), pl('Marcos Teixeira'), pl('Paulo Henrique'), pl('Lucas Ferreira')], res: {}, when: {}};
+  c3.draw = [0, -1, 5, 3, 2, 6, 4, 1];
+  c3.res = {'0_1': {a: 5, b: 3, s1: [4, 3], s2: [6, 6], w: 1, wo: false}, '0_2': {a: 2, b: 6, s1: [6, 6], s2: [2, 4], w: 0, wo: false}, '0_3': {a: 4, b: 1, s1: [6, 3], s2: [7, 6], w: 1, wo: false}, '1_0': {a: 0, b: 3, s1: [6, 6], s2: [3, 4], w: 0, wo: false}};
+  c3.when = {'1_1': 'Sáb 14h · Quadra Central', '2_0': 'Dom 10h · Quadra Central'};
+  const c4 = {id: 'c4', name: '4ª classe', players: [pl('Você', 'me'), pl('Mariana Costa', 'mari'), pl('Fernanda Dias', 'fe'), pl('André Souza'), pl('Ricardo Gomes')], draw: null, res: {}, when: {}};
+  MOCK.data.brackets = {t1: {post: 't1', owner: 'diego', cats: [c3, c4], updated: Date.now()}}; }
 function seedDemo() {
   const D = MOCK.data = {}, now = Date.now(), day = n => dayKey(now + n * 864e5), y = (c, id, d) => ((D[c] = D[c] || {})[id] = d);
   const P = [['me', 'Você', '4ª classe', 'Residencial Bosque Azul', 'Destro'], ['rafa', 'Rafael Lima', '3ª classe', 'Residencial Bosque Azul', 'Destro'], ['mari', 'Mariana Costa', '4ª classe', 'Condomínio Vila Verde', 'Canhoto'],
@@ -1290,12 +1433,12 @@ function seedDemo() {
   for (const [u, p] of [['rafa', 'm_mt13'], ['bruno', 'm_mt13'], ['me', 't1'], ['mari', 'm_mt11'], ['fe', 'm_mt7']]) y('likes', p + '__' + u, {post: p, user: u, created: now - 7200e3});
   y('comments', 'c1', {post: 'm_mt13', author: 'ju', text: 'Que jogo! Tie-break no detalhe 👏', created: now - 3 * 3600e3}); y('comments', 'c2', {post: 't1', author: 'rafa', text: 'Inscrito na 3ª classe!', created: now - 20 * 3600e3});
   for (const [a, b] of [['me', 'rafa'], ['me', 'mari'], ['rafa', 'me'], ['fe', 'me'], ['bruno', 'rafa']]) y('follows', a + '__' + b, {from: a, to: b, created: now - 864e5 * 3});
-  seedAds();
+  seedAds(); seedBrackets();
 }
 function startDemo() {
   S.demo = true; S.db = mockDb(); S.canEdit = true; S.me = 'me'; S.authName = 'Você'; S.email = ''; S.status = 'loading';
   let ok = false; try { const s = localStorage.getItem('altri-demo'); if (s) { MOCK.data = JSON.parse(s); ok = !!(MOCK.data.profiles && MOCK.data.profiles.me); } } catch (e) {}
-  if (!ok) seedDemo(); else if (!MOCK.data.ads) seedAds();
+  if (!ok) seedDemo(); else { if (!MOCK.data.ads) seedAds(); if (!MOCK.data.brackets) seedBrackets(); }
   startData('me');
 }
 
