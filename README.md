@@ -13,7 +13,7 @@ Feito no mesmo estilo do Poeira (feed no estilo Instagram, web + APK, Firebase n
 
 ## Configuração do Firebase (uma vez só, plano gratuito Spark)
 1. Em **console.firebase.google.com**, toque em **Criar projeto** → nome `altri-tennis` → pode desligar o Google Analytics → Criar.
-2. **App da Web:** na página do projeto, toque no ícone **</>** → apelido `Altri Tennis` → Registrar. Copie o bloco `firebaseConfig` e cole no arquivo [`public/firebase-config.js`](public/firebase-config.js), no lugar de `COLE_AQUI` e dos campos vazios.
+2. **App da Web:** na página do projeto, toque no ícone **</>** → apelido `Altri Tennis` → Registrar. O bloco `firebaseConfig` já está no arquivo [`public/firebase-config.js`](public/firebase-config.js).
 3. **Login:** Criação → Authentication → Vamos começar → **Método de login** → ative **E-mail/senha** e **Google**. Em Authentication → Configurações → **Domínios autorizados**, adicione `fabriciobqueiroz.github.io`.
 4. **Banco de dados:** Criação → Firestore Database → **Criar banco de dados** → local **southamerica-east1 (São Paulo)** → **modo de produção**.
 5. **Regras:** na aba **Regras** do Firestore, apague tudo, cole o conteúdo de [`firestore.rules`](firestore.rules) e toque em **Publicar**.
