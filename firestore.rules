@@ -1,0 +1,135 @@
+rules_version = '2';
+// Regras de segurança do Altri Tennis. Só quem está logado lê; cada pessoa só cria e apaga o que é seu.
+// Administradores (documento em /admins/{uid}) podem remover qualquer conteúdo e autorizar organizadores.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(me())); }
+    function data() { return request.resource.data; }
+    function org() { return admin() || exists(/databases/$(database)/documents/verified/$(me())); }
+    function only(keys) { return data().diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /admins/{uid} {
+      allow read: if signed() && uid == me();
+      allow write: if false; // crie pelo console do Firebase
+    }
+    match /orgRequests/{uid} {
+      allow read: if signed() && (resource.data.uid == me() || admin());
+      allow create: if signed() && uid == me() && data().uid == me();
+      allow delete: if signed() && (uid == me() || admin());
+    }
+    match /verified/{uid} {
+      allow read: if signed();
+      allow write: if admin();
+    }
+    match /profiles/{uid} {
+      allow read: if signed();
+      allow create, update: if signed() && uid == me() && data().uid == me()
+        && data().name is string && data().name.size() > 0 && data().name.size() <= 50;
+      allow delete: if signed() && (uid == me() || admin());
+    }
+    match /posts/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().author == me()
+        && (data().kind == 'foto' || (data().kind == 'torneio' && org()))
+        && data().imgs is list && data().imgs.size() <= 5
+        && data().caption is string && data().caption.size() <= 1500;
+      allow update: if signed() && resource.data.author == me() && data().author == me() && data().kind == resource.data.kind;
+      allow delete: if signed() && (resource.data.author == me() || admin());
+    }
+    match /images/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().owner == me() && data().data is string && data().data.size() < 700000;
+      allow delete: if signed() && (resource.data.owner == me() || admin());
+    }
+    match /comments/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().author == me() && data().text is string && data().text.size() > 0 && data().text.size() <= 500;
+      allow delete: if signed() && (resource.data.author == me() || admin());
+    }
+    match /likes/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().user == me() && id == data().post + '__' + me();
+      allow delete: if signed() && (resource.data.user == me() || admin());
+    }
+    match /going/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().user == me() && id == data().post + '__' + me();
+      allow delete: if signed() && (resource.data.user == me() || admin());
+    }
+    match /saves/{id} {
+      allow read: if signed() && resource.data.user == me();
+      allow create: if signed() && data().user == me() && id == data().post + '__' + me();
+      allow delete: if signed() && (resource.data.user == me() || admin());
+    }
+    match /follows/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().from == me() && id == me() + '__' + data().to;
+      allow delete: if signed() && (resource.data.from == me() || resource.data.to == me());
+    }
+    match /seeking/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && data().user == me() && id == data().post + '__' + me()
+        && data().note is string && data().note.size() <= 140;
+      allow delete: if signed() && (resource.data.user == me() || admin());
+    }
+
+    // Resultados: quem lança é sempre o jogador "a"; só o adversário ("b") confirma ou contesta.
+    // Depois de confirmado, ninguém apaga (só o administrador), para o ranking não ser manipulado.
+    match /matches/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().a == me() && data().by == me() && data().b is string && data().b != me()
+        && data().status == 'pending' && data().winner in [data().a, data().b]
+        && data().s1 is list && data().s2 is list && data().s1.size() >= 1 && data().s1.size() <= 3 && data().s2.size() == data().s1.size()
+        && data().date is string;
+      allow update: if signed() && resource.data.b == me() && resource.data.status == 'pending'
+        && only(['status', 'confirmedAt']) && data().status in ['ok', 'refused'];
+      allow delete: if signed() && ((resource.data.a == me() && resource.data.status != 'ok') || admin());
+    }
+
+    // Quadras: qualquer pessoa cadastra; só quem cadastrou (ou o admin) edita e remove.
+    match /courts/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().owner == me() && data().name is string && data().name.size() > 0 && data().name.size() <= 40
+        && data().condo is string && data().condo.size() <= 60;
+      allow update: if signed() && (resource.data.owner == me() || admin()) && data().owner == resource.data.owner
+        && data().name is string && data().name.size() > 0 && data().name.size() <= 40;
+      allow delete: if signed() && (resource.data.owner == me() || admin());
+    }
+
+    // Horários: o ID do documento é quadra__data__hora, então cada horário só pode ter uma reserva.
+    // Quem marcou altera e cancela; outra pessoa só pode entrar ou sair da lista de jogadores.
+    match /bookings/{id} {
+      allow read: if signed();
+      allow create: if signed() && data().user == me() && data().players == [me()]
+        && id == data().court + '__' + data().date + '__' + data().time.replace(':', '')
+        && data().need in [2, 4] && data().note is string && data().note.size() <= 100
+        && exists(/databases/$(database)/documents/courts/$(data().court));
+      allow update: if signed() && (
+        (resource.data.user == me() && only(['open', 'note', 'need', 'players', 'joinedAt']) && me() in data().players)
+        || (only(['players', 'joinedAt']) && resource.data.open == true
+            && data().players.size() == resource.data.players.size() + 1 && data().players.hasAll(resource.data.players)
+            && me() in data().players && data().players.size() <= resource.data.need)
+        || (only(['players', 'joinedAt']) && me() in resource.data.players && !(me() in data().players)
+            && data().players.size() == resource.data.players.size() - 1 && resource.data.players.hasAll(data().players)
+            && resource.data.user in data().players));
+      allow delete: if signed() && (resource.data.user == me() || admin());
+    }
+
+    match /blocks/{uid} {
+      allow read: if signed() && resource.data.owner == me();
+      allow create, update: if signed() && uid == me() && data().owner == me() && data().uids is list && data().uids.size() <= 500;
+      allow delete: if signed() && uid == me();
+    }
+    match /visits/{id} {
+      allow read: if admin();
+      allow create, update: if signed() && data().user == me() && id == data().day + '__' + me();
+      allow delete: if signed() && (resource.data.user == me() || admin());
+    }
+    match /reports/{id} {
+      allow create: if signed() && data().by == me();
+      allow read, delete: if admin();
+    }
+  }
+}

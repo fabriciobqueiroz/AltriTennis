@@ -1,0 +1,37 @@
+# Altri Tennis: torneios, ranking e quadras dos condomínios
+
+Feito no mesmo estilo do Poeira (feed no estilo Instagram, web + APK, Firebase no plano gratuito).
+
+- **Torneios:** organizadores autorizados divulgam data, local, categorias, inscrição e vagas. A turma marca "Vou jogar", vê a previsão do tempo, abre o Maps/Waze e acha parceiro de duplas.
+- **Ranking por pontos:** cada jogador lança o placar e o adversário confirma. Vitória 10 pts (+5 contra quem tinha mais pontos), derrota 2 pts se ganhou um set, 1 pt por ter jogado. Temporada por ano e ranking geral, com filtro por classe.
+- **Quadras:** qualquer pessoa cadastra a quadra do condomínio e qualquer pessoa marca horário. Cada horário só aceita uma reserva; dá para marcar "Procuro parceiro" e o jogo aparece em **Jogos abertos** para outros entrarem.
+- **Demonstração:** enquanto o Firebase não estiver configurado, o app abre com o botão "Ver demonstração" (dados de exemplo, só no aparelho).
+
+## Endereços
+- Web / iPhone: https://fabriciobqueiroz.github.io/AltriTennis/
+- APK: github.com/fabriciobqueiroz/AltriTennis/releases (arquivo **altri-tennis.apk**)
+
+## Configuração do Firebase (uma vez só, plano gratuito Spark)
+1. Em **console.firebase.google.com**, toque em **Criar projeto** → nome `altri-tennis` → pode desligar o Google Analytics → Criar.
+2. **App da Web:** na página do projeto, toque no ícone **</>** → apelido `Altri Tennis` → Registrar. Copie o bloco `firebaseConfig` e cole no arquivo [`public/firebase-config.js`](public/firebase-config.js), no lugar de `COLE_AQUI` e dos campos vazios.
+3. **Login:** Criação → Authentication → Vamos começar → **Método de login** → ative **E-mail/senha** e **Google**. Em Authentication → Configurações → **Domínios autorizados**, adicione `fabriciobqueiroz.github.io`.
+4. **Banco de dados:** Criação → Firestore Database → **Criar banco de dados** → local **southamerica-east1 (São Paulo)** → **modo de produção**.
+5. **Regras:** na aba **Regras** do Firestore, apague tudo, cole o conteúdo de [`firestore.rules`](firestore.rules) e toque em **Publicar**.
+6. **Administrador:** entre no app, abra seu perfil → Editar perfil e copie o **código de usuário** do final. No Firestore: **Iniciar coleção** → `admins` → ID do documento = o código → campo `ativo` = `true` → Salvar. A moderação, os pedidos de organizador e o painel aparecem no seu perfil.
+
+## Baixar o APK (Android)
+1. No celular, abra **github.com/fabriciobqueiroz/AltriTennis/releases**.
+2. Toque em **altri-tennis.apk**, abra o arquivo e toque em **Instalar** (permita "instalar apps desta fonte" se o Android pedir).
+
+A cada mudança no código o GitHub monta um APK novo sozinho (aba **Actions**, uns 5 minutos) e atualiza a versão web.
+
+## Estrutura
+| Caminho | O que é |
+|---|---|
+| `public/index.html` | O app inteiro (telas e funcionamento) |
+| `public/firebase-config.js` | Configuração do Firebase (colar aqui) |
+| `firestore.rules` | Regras de segurança do banco |
+| `public/privacidade.html`, `public/excluir-conta.html` | Termos e exclusão de conta (exigidos pela Play Store) |
+| `.github/workflows/apk.yml`, `web.yml` | Roteiros que montam o APK e publicam a versão web |
+| `resources/android/` | Ícone e tela de abertura do Android (logo do Altri Tennis) |
+| `android-debug.keystore` | Assinatura fixa do APK de teste, para as atualizações instalarem por cima |
