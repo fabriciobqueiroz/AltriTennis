@@ -262,6 +262,20 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .pdfv header b{flex:1;font:800 19px var(--C);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdfv header a{color:var(--ball);font-weight:700;font-size:14px;padding:8px}#pdfdl[hidden]{display:none}
 .pdfv .pages{flex:1;overflow:auto;padding:10px;display:grid;gap:10px;justify-items:center;align-content:start}.pdfv canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px #0006}.pdfv .pmsg{color:#ddd;text-align:center;padding:30px}
 .pdfpick{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.pdfpick input{display:none}.pdfpick .e{font-size:26px}.pdfpick b{display:block}.pdfpick small{color:var(--soft)}
+.bk2wrap{overflow:auto;padding:6px 10px 16px;-webkit-overflow-scrolling:touch}
+.bk2{position:relative;margin:0 auto}.bk2 svg{position:absolute;inset:0;pointer-events:none}.bk2 svg path{fill:none;stroke:light-dark(#9fb3b5,#3d5a60);stroke-width:1.5}
+.bk2 .rh{position:absolute;top:0;text-align:center;font:800 12px Barlow,system-ui,sans-serif;letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+.bm2{position:absolute;display:block;padding:0;border:0;background:none;text-align:left}
+.bm2 .ln{display:flex;align-items:center;gap:5px;height:25px;padding:0 6px 0 4px;margin-bottom:3px;border-radius:5px;background:light-dark(#e9efee,#1d2b2f);font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden}
+.bm2 .ln .sd{width:12px;flex:none;text-align:right;font-size:10px;color:var(--soft);font-weight:700}
+.bm2 .ln .av{--s:18px;flex:none;font-size:10px}.bm2 .ln .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bm2 .ln .g{font:800 12.5px var(--C);letter-spacing:1px;white-space:nowrap}
+.bm2 .ln.w{background:var(--ball);color:#17200a}.bm2 .ln.w .sd{color:#3d4a10}.bm2 .ln.l{opacity:.6}.bm2 .ln.bye{background:transparent;border:1px solid var(--line);color:var(--soft);font-style:italic;font-weight:500}.bm2 .ln.tbd{background:light-dark(#f4f7f6,#162226)}
+.bm2 .ln.me .n{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.bm2.edit .ln{box-shadow:inset 0 0 0 1px var(--acc)}.bm2.edit .ln.w{box-shadow:none}
+.bm2 .wh{display:block;font-size:10.5px;color:var(--soft);padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk2 .fin{position:absolute;text-align:center}.bk2 .fin .tr{font-size:34px;line-height:1}.bk2 .fin b{display:block;font:800 22px var(--C);color:var(--ink);letter-spacing:.04em}
+.bk2 .chp{position:absolute;text-align:center;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}.bk2 .chp b{display:block;font:800 17px var(--C);color:var(--ball);text-transform:none;letter-spacing:0}
+.brfull{position:fixed;inset:0;z-index:28;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px)}.brfull .fx{position:sticky;top:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;z-index:2}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -832,6 +846,34 @@ function bmBox(c, r, m, can, pid) {
     return `<div class="pl${cls}${pl && pl.u && pl.u === S.me ? ' me' : ''}">${pl && pl.seed ? `<small>${pl.seed}</small>` : ''}<span class="n">${esc(plName(c, i))}</span><span class="g">${esc(g)}</span></div>`; };
   const wh = (c.when || {})[k], ed = can && ready, tag = ed ? 'button' : 'div';
   return `<${tag} class="bm${ed ? ' edit' : ''}"${ed ? ` data-act="brm" data-id="${esc(pid)}" data-r="${r}" data-m="${m}"` : ''}>${line(a, 0)}${line(b, 1)}${wh && !ok ? `<span class="wh">🕒 ${esc(wh)}</span>` : ''}</${tag}>`; }
+function bk2Line(c, i, side, ok, x, w, a, b) {
+  if (i === -1) return '<div class="ln bye"><span class="sd"></span><span class="n">BYE</span></div>';
+  if (i === null) return '<div class="ln tbd"><span class="sd"></span><span class="n"></span></div>';
+  const pl = c.players[i] || {}, g = ok ? (x.wo ? (x.w === side ? 'W.O.' : '') : (side === 0 ? x.s1 : x.s2).join(' ')) : '';
+  const cls = w !== null && w >= 0 && (ok || a === -1 || b === -1) ? (w === i ? ' w' : ' l') : '';
+  const pic = pl.u && prof(pl.u).name ? av(pl.u, 18) : `<span class="av" style="--s:18px;--h:${hue(plName(c, i))}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`;
+  return `<div class="ln${cls}${pl.u && pl.u === S.me ? ' me' : ''}"><span class="sd">${pl.seed || ''}</span>${pic}<span class="n">${esc(plName(c, i))}</span><span class="g">${esc(g)}</span></div>`; }
+function bracket2(c, can, pid) {
+  const R = brRounds(c), BW = 158, GX = 26, LH = 28, BH = 2 * LH, UNIT = BH + 18, TOP = 26, FW = 168;
+  const box = (r, m, X, Y) => { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1), k = r + '_' + m, x = (c.res || {})[k], ok = x && x.a === a && x.b === b, w = brWin(c, r, m), ready = a !== null && b !== null && a >= 0 && b >= 0, ed = can && ready, wh = (c.when || {})[k];
+    return `<${ed ? 'button' : 'div'} class="bm2${ed ? ' edit' : ''}" style="left:${X}px;top:${Y}px;width:${r === R - 1 ? FW : BW}px"${ed ? ` data-act="brm" data-id="${esc(pid)}" data-r="${r}" data-m="${m}"` : ''}>${bk2Line(c, a, 0, ok, x, w, a, b)}${bk2Line(c, b, 1, ok, x, w, a, b)}${wh && !ok ? `<span class="wh">🕒 ${esc(wh)}</span>` : ''}</${ed ? 'button' : 'div'}>`; };
+  if (R === 1) { const W = FW + 20; return `<div class="bk2" style="width:${W}px;height:${TOP + BH + 70}px"><div class="fin" style="left:0;width:${W}px;top:0"><span class="tr">🏆</span><b>FINAL</b></div>${box(0, 0, 10, 62)}</div>`; }
+  const half = R - 1, n0 = c.draw.length >> 2, H = TOP + n0 * UNIT, W = 2 * half * (BW + GX) + FW + 2 * GX, cy = {}, out = [], paths = [];
+  const colX = (r, right) => right ? W - (r + 1) * BW - r * GX : r * (BW + GX);
+  for (let r = 0; r < half; r++) { const cnt = c.draw.length >> (r + 1), per = cnt / 2;
+    for (let m = 0; m < cnt; m++) { const right = m >= per, mm = right ? m - per : m;
+      const yc = r === 0 ? TOP + mm * UNIT + BH / 2 : (cy[(r - 1) + '_' + (2 * m)] + cy[(r - 1) + '_' + (2 * m + 1)]) / 2; cy[r + '_' + m] = yc;
+      const X = colX(r, right); out.push(box(r, m, X, yc - BH / 2));
+      if (r > 0) for (const ch of [2 * m, 2 * m + 1]) { const y1 = cy[(r - 1) + '_' + ch], x1 = right ? colX(r - 1, true) : colX(r - 1, false) + BW, x2 = right ? X + BW : X, xm = (x1 + x2) / 2; paths.push(`M${x1} ${y1}H${xm}V${yc}H${x2}`); } } }
+  for (let r = 0; r < half; r++) for (const right of [false, true]) out.push(`<span class="rh" style="left:${colX(r, right)}px;width:${BW}px">${roundName(r, R)}</span>`);
+  const fy = (cy[(half - 1) + '_0'] + cy[(half - 1) + '_1']) / 2, fx = (W - FW) / 2;
+  out.push(box(R - 1, 0, fx, fy - BH / 2));
+  paths.push(`M${colX(half - 1, false) + BW} ${cy[(half - 1) + '_0']}H${fx}`, `M${colX(half - 1, true)} ${cy[(half - 1) + '_1']}H${fx + FW}`);
+  out.push(`<div class="fin" style="left:${fx}px;width:${FW}px;top:${Math.max(TOP, fy - BH / 2 - 66)}px"><span class="tr">🏆</span><b>FINAL</b></div>`);
+  const ch = brChamp(c); if (ch !== null && ch >= 0) out.push(`<div class="chp" style="left:${fx - 10}px;width:${FW + 20}px;top:${fy + BH / 2 + 10}px">Campeão<b>${esc(plName(c, ch))}</b></div>`);
+  const z = S.brFull ? Math.max(.35, Math.min(1, (innerWidth - 24) / W, (innerHeight - 70) / (H + 60))) : 1;
+  return `<div class="bk2" style="width:${W}px;height:${H + 60}px${z < 1 ? ';zoom:' + z.toFixed(3) : ''}"><svg width="${W}" height="${H + 60}" viewBox="0 0 ${W} ${H + 60}"><path d="${paths.join('')}"/></svg>${out.join('')}</div>`;
+}
 function drawView(pid, pubDoc) {
   const p = pubDoc ? {id: pid, event: pubDoc.ev || {}, author: ''} : S.posts.find(x => x.id === pid); if (!p || (!pubDoc && !isEv(p))) return '<p class="note">Este torneio foi removido.</p>';
   const ev = p.event, cats = pubDoc ? pubDoc.cats || [] : brCats(pid), can = !pubDoc && canBr(p), fix = can && brOf(pid) && !brOf(pid).ev && !(S.evFix = S.evFix || {})[pid] && (S.evFix[pid] = setTimeout(() => mutBr(pid, () => {}), 300)), c = cats.find(x => x.id === S.brCat) || cats[0];
@@ -859,7 +901,8 @@ function drawView(pid, pubDoc) {
   }
   const R = brRounds(c), ch = brChamp(c);
   if (ch !== null && ch >= 0) out += `<div class="champ"><span class="e">🏆</span><span><small>Campeão · ${esc(c.name)}</small><b>${esc(plName(c, ch))}</b></span></div>`;
-  out += `<div class="brk">${[...Array(R)].map((_, r) => `<div class="rnd"><h4>${roundName(r, R)}</h4>${[...Array(c.draw.length >> (r + 1))].map((_, m) => bmBox(c, r, m, can, pid)).join('')}</div>`).join('')}</div>`;
+  const bk = bracket2(c, can, pid);
+  out += S.brFull ? `<div class="brfull"><div class="fx"><b style="font:800 20px var(--C)">${esc(ev.name)} · ${esc(c.name)}</b><button class="btn sm" data-act="brfull">Fechar ✕</button></div><div class="bk2wrap">${bk}</div></div>` : `<div class="pbtns" style="padding-bottom:0"><button class="btn sm ghost" data-act="brfull">⤢ Ver em tela cheia</button></div><div class="bk2wrap">${bk}</div>`;
   out += can ? `<p class="note">Toque num jogo com borda azul para lançar o placar, o W.O. ou o horário. Quem vence avança sozinho na chave. Estes jogos não contam no ranking.</p>` : '';
   out += pubDoc ? '' : `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button><button class="btn ghost" data-act="brlink" data-id="${esc(pid)}">Copiar link das chaves</button></div><div class="pbtns">${can ? `<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
   return out;
@@ -1301,6 +1344,7 @@ document.addEventListener('click', async e => {
     case 'newad': closeSheet($('#ssheet')); openAd(null); break;
     case 'draw': if (inSheet) closeSheet(inSheet); S.brq = ''; S.brCat = null; go({t: 'draw', id}); break;
     case 'brcat': S.brCat = t.dataset.f; S.brq = ''; render(); break;
+    case 'brfull': S.brFull = !S.brFull; render(); break;
     case 'publogin': S.pub = null; try { history.replaceState(null, '', location.pathname); } catch (er) {} S.deepLink = ''; render(); break;
     case 'brlink': { const u = APP_URL + '#chaves-' + id; try { await navigator.clipboard.writeText(u); toast('Link copiado! Quem abrir vê as chaves, mesmo sem conta.'); } catch (er) { prompt('Copie o link:', u); } break; }
     case 'brnewcat': if (need()) brCatSheet(S.route.id, false); break;
@@ -1607,6 +1651,7 @@ if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:' &&
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !re) { re = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => { r.update().catch(() => {}); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); }); }).catch(() => {});
 }
+let rzT; addEventListener('resize', () => { if (!S.brFull) return; clearTimeout(rzT); rzT = setTimeout(render, 150); });
 render(); boot();
 }
 </script>
