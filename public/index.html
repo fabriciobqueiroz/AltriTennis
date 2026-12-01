@@ -273,7 +273,7 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .bm2 .ln.me .n{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
 .bm2.edit .ln{box-shadow:inset 0 0 0 1px var(--acc)}.bm2.edit .ln.w{box-shadow:none}
 .bm2 .wh{display:block;font-size:10.5px;color:var(--soft);padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bk2 .fin{position:absolute;text-align:center}.bk2 .fin .tr{font-size:34px;line-height:1}.bk2 .fin b{display:block;font:800 22px var(--C);color:var(--ink);letter-spacing:.04em}
+.bk2 .fin{position:absolute;text-align:center;line-height:1.1}.bk2 .fin .tr{display:block;font-size:30px;line-height:1.1}.bk2 .fin b{display:block;font:800 22px/1.1 var(--C);color:var(--ink);letter-spacing:.04em}
 .bk2 .chp{position:absolute;text-align:center;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}.bk2 .chp b{display:block;font:800 17px var(--C);color:var(--ball);text-transform:none;letter-spacing:0}
 .brfull{position:fixed;inset:0;z-index:28;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px)}.brfull .fx{position:sticky;top:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;z-index:2}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
@@ -811,11 +811,14 @@ const canBr = p => !!p && !!S.me && (p.author === S.me || S.canEdit);
 const brSize = n => { let s = 2; while (s < n) s *= 2; return s; };
 const seedOrder = size => { let a = [1]; while (a.length < size) { const m = a.length * 2; a = a.flatMap(x => [x, m + 1 - x]); } return a; };
 const brRounds = c => Math.round(Math.log2((c.draw || []).length || 2));
-const roundName = (r, R) => { const k = R - r; return k === 1 ? 'Final' : k === 2 ? 'Semifinal' : k === 3 ? 'Quartas de final' : k === 4 ? 'Oitavas de final' : 'Rodada ' + (r + 1); };
-function brEnt(c, r, m, side) { if (r === 0) { const v = c.draw[2 * m + side]; return v === undefined ? -1 : v; } return brWin(c, r - 1, 2 * m + side); }
+const roundName = (r, R) => { if (r === -1) return 'Disputa de 3º lugar'; const k = R - r; return k === 1 ? 'Final' : k === 2 ? 'Semifinal' : k === 3 ? 'Quartas de final' : k === 4 ? 'Oitavas de final' : 'Rodada ' + (r + 1); };
+const has3p = c => !!c.draw && brRounds(c) >= 2 && c.third !== false;
+function brLoser(c, r, m) { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1), w = brWin(c, r, m); if (w === null) return null; if (a === -1 || b === -1 || w === -1) return -1; return w === a ? b : a; }
+function brEnt(c, r, m, side) { if (r === -1) return brLoser(c, brRounds(c) - 2, side); if (r === 0) { const v = c.draw[2 * m + side]; return v === undefined ? -1 : v; } return brWin(c, r - 1, 2 * m + side); }
 function brWin(c, r, m) { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1); if (a === -1 && b === -1) return -1; if (a === -1) return b; if (b === -1) return a; if (a === null || b === null) return null;
   const x = (c.res || {})[r + '_' + m]; return x && x.a === a && x.b === b ? (x.w === 0 ? a : b) : null; }
-function brClean(c) { const R = brRounds(c); for (let r = 0; r < R; r++) for (const k of Object.keys(c.res || {})) { const [rr, mm] = k.split('_').map(Number); if (rr !== r) continue; const x = c.res[k]; if (x.a !== brEnt(c, rr, mm, 0) || x.b !== brEnt(c, rr, mm, 1)) delete c.res[k]; } }
+function brClean(c) { const R = brRounds(c); for (let r = 0; r < R; r++) for (const k of Object.keys(c.res || {})) { const [rr, mm] = k.split('_').map(Number); if (rr !== r) continue; const x = c.res[k]; if (x.a !== brEnt(c, rr, mm, 0) || x.b !== brEnt(c, rr, mm, 1)) delete c.res[k]; }
+  const t3 = (c.res || {})['-1_0']; if (t3 && (!has3p(c) || t3.a !== brEnt(c, -1, 0, 0) || t3.b !== brEnt(c, -1, 0, 1))) delete c.res['-1_0']; }
 function doDraw(c) { const n = c.players.length, size = brSize(n), idx = c.players.map((_, i) => i);
   const seeded = idx.filter(i => c.players[i].seed).sort((a, b) => c.players[a].seed - c.players[b].seed), rest = idx.filter(i => !c.players[i].seed);
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
@@ -854,11 +857,11 @@ function bk2Line(c, i, side, ok, x, w, a, b) {
   const pic = pl.u && prof(pl.u).name ? av(pl.u, 18) : `<span class="av" style="--s:18px;--h:${hue(plName(c, i))}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`;
   return `<div class="ln${cls}${pl.u && pl.u === S.me ? ' me' : ''}"><span class="sd">${pl.seed || ''}</span>${pic}<span class="n">${esc(plName(c, i))}</span><span class="g">${esc(g)}</span></div>`; }
 function bracket2(c, can, pid) {
-  const R = brRounds(c), BW = 158, GX = 26, LH = 28, BH = 2 * LH, UNIT = BH + 18, TOP = 26, FW = 168;
+  const R = brRounds(c), BW = 158, GX = 26, LH = 28, BH = 2 * LH, UNIT = BH + 18, FW = 168; let TOP = 26;
   const box = (r, m, X, Y) => { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1), k = r + '_' + m, x = (c.res || {})[k], ok = x && x.a === a && x.b === b, w = brWin(c, r, m), ready = a !== null && b !== null && a >= 0 && b >= 0, ed = can && ready, wh = (c.when || {})[k];
-    return `<${ed ? 'button' : 'div'} class="bm2${ed ? ' edit' : ''}" style="left:${X}px;top:${Y}px;width:${r === R - 1 ? FW : BW}px"${ed ? ` data-act="brm" data-id="${esc(pid)}" data-r="${r}" data-m="${m}"` : ''}>${bk2Line(c, a, 0, ok, x, w, a, b)}${bk2Line(c, b, 1, ok, x, w, a, b)}${wh && !ok ? `<span class="wh">🕒 ${esc(wh)}</span>` : ''}</${ed ? 'button' : 'div'}>`; };
+    return `<${ed ? 'button' : 'div'} class="bm2${ed ? ' edit' : ''}" style="left:${X}px;top:${Y}px;width:${r === R - 1 || r === -1 ? FW : BW}px"${ed ? ` data-act="brm" data-id="${esc(pid)}" data-r="${r}" data-m="${m}"` : ''}>${bk2Line(c, a, 0, ok, x, w, a, b)}${bk2Line(c, b, 1, ok, x, w, a, b)}${wh && !ok ? `<span class="wh">🕒 ${esc(wh)}</span>` : ''}</${ed ? 'button' : 'div'}>`; };
   if (R === 1) { const W = FW + 20; return `<div class="bk2" style="width:${W}px;height:${TOP + BH + 70}px"><div class="fin" style="left:0;width:${W}px;top:0"><span class="tr">🏆</span><b>FINAL</b></div>${box(0, 0, 10, 62)}</div>`; }
-  const half = R - 1, n0 = c.draw.length >> 2, H = TOP + n0 * UNIT, W = 2 * half * (BW + GX) + FW + 2 * GX, cy = {}, out = [], paths = [];
+  const half = R - 1, n0 = c.draw.length >> 2; TOP = Math.max(26, 26 + 70 - (n0 - 1) * UNIT / 2); const H = TOP + n0 * UNIT, W = 2 * half * (BW + GX) + FW + 2 * GX, cy = {}, out = [], paths = [];
   const colX = (r, right) => right ? W - (r + 1) * BW - r * GX : r * (BW + GX);
   for (let r = 0; r < half; r++) { const cnt = c.draw.length >> (r + 1), per = cnt / 2;
     for (let m = 0; m < cnt; m++) { const right = m >= per, mm = right ? m - per : m;
@@ -869,10 +872,11 @@ function bracket2(c, can, pid) {
   const fy = (cy[(half - 1) + '_0'] + cy[(half - 1) + '_1']) / 2, fx = (W - FW) / 2;
   out.push(box(R - 1, 0, fx, fy - BH / 2));
   paths.push(`M${colX(half - 1, false) + BW} ${cy[(half - 1) + '_0']}H${fx}`, `M${colX(half - 1, true)} ${cy[(half - 1) + '_1']}H${fx + FW}`);
-  out.push(`<div class="fin" style="left:${fx}px;width:${FW}px;top:${Math.max(TOP, fy - BH / 2 - 66)}px"><span class="tr">🏆</span><b>FINAL</b></div>`);
+  out.push(`<div class="fin" style="left:${fx}px;width:${FW}px;top:${Math.max(18, fy - BH / 2 - 66)}px"><span class="tr">🏆</span><b>FINAL</b></div>`);
   const ch = brChamp(c); if (ch !== null && ch >= 0) out.push(`<div class="chp" style="left:${fx - 10}px;width:${FW + 20}px;top:${fy + BH / 2 + 10}px">Campeão<b>${esc(plName(c, ch))}</b></div>`);
-  const z = S.brFull ? Math.max(.35, Math.min(1, (innerWidth - 24) / W, (innerHeight - 70) / (H + 60))) : 1;
-  return `<div class="bk2" style="width:${W}px;height:${H + 60}px${z < 1 ? ';zoom:' + z.toFixed(3) : ''}"><svg width="${W}" height="${H + 60}" viewBox="0 0 ${W} ${H + 60}"><path d="${paths.join('')}"/></svg>${out.join('')}</div>`;
+  let Hx = H + 60; if (has3p(c)) { const ty = fy + BH / 2 + 74; out.push(`<span class="rh" style="left:${fx}px;width:${FW}px;top:${ty - 20}px">🥉 3º lugar</span>`, box(-1, 0, fx, ty)); Hx = Math.max(Hx, ty + BH + 24); }
+  const z = S.brFull ? Math.max(.35, Math.min(1, (innerWidth - 24) / W, (innerHeight - 70) / Hx)) : 1;
+  return `<div class="bk2" style="width:${W}px;height:${Hx}px${z < 1 ? ';zoom:' + z.toFixed(3) : ''}"><svg width="${W}" height="${Hx}" viewBox="0 0 ${W} ${Hx}"><path d="${paths.join('')}"/></svg>${out.join('')}</div>`;
 }
 function drawView(pid, pubDoc) {
   const p = pubDoc ? {id: pid, event: pubDoc.ev || {}, author: ''} : S.posts.find(x => x.id === pid); if (!p || (!pubDoc && !isEv(p))) return '<p class="note">Este torneio foi removido.</p>';
@@ -900,11 +904,12 @@ function drawView(pid, pubDoc) {
     return out;
   }
   const R = brRounds(c), ch = brChamp(c);
-  if (ch !== null && ch >= 0) out += `<div class="champ"><span class="e">🏆</span><span><small>Campeão · ${esc(c.name)}</small><b>${esc(plName(c, ch))}</b></span></div>`;
+  if (ch !== null && ch >= 0) { const vi = brLoser(c, R - 1, 0), th = has3p(c) ? brWin(c, -1, 0) : null;
+    out += `<div class="champ"><span class="e">🏆</span><span><small>Campeão · ${esc(c.name)}</small><b>${esc(plName(c, ch))}</b>${vi >= 0 || (th !== null && th >= 0) ? `<small style="text-transform:none;letter-spacing:0;font-size:13.5px;margin-top:4px">${vi >= 0 ? '🥈 ' + esc(plName(c, vi)) : ''}${th !== null && th >= 0 ? ' · 🥉 ' + esc(plName(c, th)) : ''}</small>` : ''}</span></div>`; }
   const bk = bracket2(c, can, pid);
   out += S.brFull ? `<div class="brfull"><div class="fx"><b style="font:800 20px var(--C)">${esc(ev.name)} · ${esc(c.name)}</b><button class="btn sm" data-act="brfull">Fechar ✕</button></div><div class="bk2wrap">${bk}</div></div>` : `<div class="pbtns" style="padding-bottom:0"><button class="btn sm ghost" data-act="brfull">⤢ Ver em tela cheia</button></div><div class="bk2wrap">${bk}</div>`;
   out += can ? `<p class="note">Toque num jogo com borda azul para lançar o placar, o W.O. ou o horário. Quem vence avança sozinho na chave. Estes jogos não contam no ranking.</p>` : '';
-  out += pubDoc ? '' : `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button><button class="btn ghost" data-act="brlink" data-id="${esc(pid)}">Copiar link das chaves</button></div><div class="pbtns">${can ? `<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
+  out += pubDoc ? '' : `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button><button class="btn ghost" data-act="brlink" data-id="${esc(pid)}">Copiar link das chaves</button></div><div class="pbtns">${can ? `${brRounds(c) >= 2 ? `<button class="btn ghost" data-act="br3p" data-id="${esc(pid)}">${c.third === false ? 'Incluir disputa de 3º lugar' : 'Sem disputa de 3º lugar'}</button>` : ''}<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
   return out;
 }
 function inscSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, g = goingRec(pid, S.me), st = g ? insSt(pid, S.me) : '', names = catNames(p), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas;
@@ -1345,6 +1350,7 @@ document.addEventListener('click', async e => {
     case 'draw': if (inSheet) closeSheet(inSheet); S.brq = ''; S.brCat = null; go({t: 'draw', id}); break;
     case 'brcat': S.brCat = t.dataset.f; S.brq = ''; render(); break;
     case 'brfull': S.brFull = !S.brFull; render(); break;
+    case 'br3p': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id, on = c0.third === false; await mutBr(id, cs => { const c = cs.find(x => x.id === cid); if (on) delete c.third; else c.third = false; brClean(c); }, on ? 'Disputa de 3º lugar incluída' : 'Disputa de 3º lugar retirada'); break; }
     case 'publogin': S.pub = null; try { history.replaceState(null, '', location.pathname); } catch (er) {} S.deepLink = ''; render(); break;
     case 'brlink': { const u = APP_URL + '#chaves-' + id; try { await navigator.clipboard.writeText(u); toast('Link copiado! Quem abrir vê as chaves, mesmo sem conta.'); } catch (er) { prompt('Copie o link:', u); } break; }
     case 'brnewcat': if (need()) brCatSheet(S.route.id, false); break;
@@ -1499,7 +1505,7 @@ document.addEventListener('submit', async e => {
       else { const s1 = [], s2 = []; for (const i of [1, 2, 3]) { const x = v('a' + i), y = v('b' + i); if (x === '' && y === '') continue; if (x === '' || y === '') return msg(`Complete o placar do ${i}º set.`); const nx = Number(x), ny = Number(y); if (!(nx >= 0 && ny >= 0 && nx <= 20 && ny <= 20) || nx === ny) return msg(`O ${i}º set não pode terminar empatado.`); s1.push(nx); s2.push(ny); }
         if (s1.length) { const wa = s1.filter((x, i) => x > s2[i]).length, wb = s1.length - wa; if (wa === wb) return msg('Os sets estão empatados: falta o set decisivo.'); res = {a, b, s1, s2, w: wa > wb ? 0 : 1, wo: false}; } }
       busy(true);
-      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); c.res = c.res || {}; c.when = c.when || {}; if (res) c.res[k] = res; if (when) c.when[k] = when; else delete c.when[k]; brClean(c); }, res ? (r === brRounds(c0) - 1 ? 'Temos um campeão! 🏆' : 'Placar salvo. O vencedor avançou na chave.') : 'Horário salvo')) closeSheet($('#ssheet')); }
+      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); c.res = c.res || {}; c.when = c.when || {}; if (res) c.res[k] = res; if (when) c.when[k] = when; else delete c.when[k]; brClean(c); }, res ? (r === -1 ? 'Placar do 3º lugar salvo 🥉' : r === brRounds(c0) - 1 ? 'Temos um campeão! 🏆' : 'Placar salvo. O vencedor avançou na chave.') : 'Horário salvo')) closeSheet($('#ssheet')); }
     else if (f.id === 'aform') { if (!v('title')) return msg('Diga o que você está vendendo.'); if (!v('cat')) return msg('Escolha a categoria.');
       const price = parsePrice(v('price')); if (v('price') && price === null) return msg('O preço não parece válido. Use só números, ex.: 450');
       busy(true); const old = S.adEdit ? S.ads.find(x => x.id === S.adEdit) : null; let imgs = old ? old.imgs || [] : [];
