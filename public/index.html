@@ -476,7 +476,7 @@ const LEVELS = ['Iniciante', '5ª classe', '4ª classe', '3ª classe', '2ª clas
 const CITIES = ['São José do Rio Preto', 'Mirassol', 'Bady Bassit', 'Cedral', 'Guapiaçu', 'Ipiguá', 'Tanabi', 'Votuporanga', 'Catanduva', 'Olímpia'];
 const hue = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const prof = id => S.profiles[id] || {};
-const nm = id => prof(id).name || (id === S.me && S.authName) || 'Ex-jogador';
+const nm = id => prof(id).name || (id === S.me && S.authName) || 'Jogador';
 const first = id => nm(id).split(' ')[0];
 const av = (id, s = 40) => { const p = prof(id); return p.avatar ? `<img class="av" style="--s:${s}px" ${src(p.avatar)} alt="">` : `<span class="av" style="--s:${s}px;--h:${hue(id)}">${esc(nm(id).charAt(0).toUpperCase())}</span>`; };
 const ago = t => { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) return 'agora'; if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 24) return h + ' h'; const d = Math.floor(h / 24); return d < 7 ? d + ' d' : new Date(t).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'}); };
@@ -695,7 +695,7 @@ function torneios() {
   const list = S.tTab === 'past' ? past : S.tTab === 'mine' ? all.filter(p => isGoing(p.id) || p.author === S.me) : next;
   return notes() + `<div class="seg"><button data-act="ttab" data-f="next" class="${S.tTab === 'next' ? 'on' : ''}">Próximos</button><button data-act="ttab" data-f="mine" class="${S.tTab === 'mine' ? 'on' : ''}">Meus</button><button data-act="ttab" data-f="past" class="${S.tTab === 'past' ? 'on' : ''}">Encerrados</button></div>
   ${canEv() ? '<div class="pbtns"><button class="btn" data-act="newtorneio">+ Divulgar torneio</button></div>' : `<p class="note">Organiza torneios? ${S.myReq ? 'Seu pedido de autorização já foi enviado ao administrador.' : '<button class="lnk" style="color:var(--acc)" data-act="askorg">Peça autorização</button> para divulgar aqui.'}</p>`}
-  ${list.length ? list.map(p => { const e = p.event, g = goingOf(p.id).length; return `<button class="ecard${dLeft(evEnd(e)) < 0 ? ' past' : ''}" data-act="post" data-id="${esc(p.id)}">${dateBox(e.date)}<span class="info"><h3>${esc(e.name)}</h3><p>${esc([e.place, e.city].filter(Boolean).join(' · '))}${cdTag(e)}</p><p>${esc([e.cats, g ? g + (g === 1 ? ' inscrição' : ' inscrições') : ''].filter(Boolean).join(' · '))}</p></span><span style="color:var(--soft)">›</span></button>`; }).join('')
+  ${list.length ? list.map(p => { const e = p.event, g = goingOf(p.id).length; return `<button class="ecard${dLeft(evEnd(e)) < 0 ? ' past' : ''}" data-act="post" data-id="${esc(p.id)}">${dateBox(e.date)}<span class="info"><h3>${esc(e.name)}</h3><p>${esc([e.place, e.city].filter(Boolean).join(' · '))}${cdTag(e)}</p><p>${esc([e.cats, g ? g + (g === 1 ? ' inscrição' : ' inscrições') : '', brCats(p.id).some(c => c.draw) ? '🏆 chaves sorteadas' : ''].filter(Boolean).join(' · '))}</p></span><span style="color:var(--soft)">›</span></button>`; }).join('')
     : emptyBox(S.tTab === 'past' ? 'Nenhum torneio encerrado' : 'Nenhum torneio por enquanto', canEv() ? 'Divulgue o próximo torneio da região.' : 'Quando um organizador divulgar, aparece aqui.', canEv() ? 'Divulgar torneio' : '', 'newtorneio')}`;
 }
 function quadras() {
@@ -768,7 +768,7 @@ function doDraw(c) { const n = c.players.length, size = brSize(n), idx = c.playe
   const seeded = idx.filter(i => c.players[i].seed).sort((a, b) => c.players[a].seed - c.players[b].seed), rest = idx.filter(i => !c.players[i].seed);
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   const ranks = [...seeded, ...rest]; c.draw = seedOrder(size).map(k => k <= n ? ranks[k - 1] : -1); c.res = {}; c.when = {}; }
-const plName = (c, i) => i === -1 ? 'BYE' : i === null ? 'A definir' : (c.players[i] || {}).n || '?';
+const plName = (c, i) => { if (i === -1) return 'BYE'; if (i === null) return 'A definir'; const p0 = c.players[i] || {}; return (p0.u && prof(p0.u).name) || (p0.n && p0.n !== 'Ex-jogador' && p0.n !== 'Jogador' ? p0.n : 'Jogador sem nome'); };
 const brChamp = c => c.draw ? brWin(c, brRounds(c) - 1, 0) : null;
 const aprOf = (pid, u) => ((brOf(pid) || {}).apr || {})[u];
 const insSt = (pid, u) => { const a = aprOf(pid, u); return a ? a.s : 'wait'; };
@@ -780,7 +780,9 @@ const wantsCat = (pid, u, name) => { const g = goingRec(pid, u), cs = (g && g.ca
 const approvedFor = (pid, c, any) => goingOf(pid).map(g => g.user).filter(u => insSt(pid, u) === 'ok' && !isBlocked(u) && !c.players.some(x => x.u === u) && (any || wantsCat(pid, u, c.name)));
 const dropFromOpen = (cs, u) => cs.forEach(c => { if (c.draw) return; const i = c.players.findIndex(x => x.u === u); if (i < 0) return; const s = c.players[i].seed; c.players.splice(i, 1); if (s) c.players.forEach(x => { if (x.seed > s) x.seed--; }); });
 async function mutBr(pid, fn, ok) { const d = brOf(pid) || {}, cats = JSON.parse(JSON.stringify(d.cats || [])), apr = JSON.parse(JSON.stringify(d.apr || {})); if (fn(cats, apr) === false) return false;
-  try { await S.db.doc('brackets/' + pid).set({post: pid, owner: d.owner || S.me, cats, apr, updated: Date.now()}); if (ok) toast(ok); return true; }
+  cats.forEach(c => c.players.forEach(x => { if (x.u && prof(x.u).name) x.n = prof(x.u).name; }));
+  const pe = (S.posts.find(x => x.id === pid) || {}).event || {}, ev = {name: pe.name || '', date: pe.date || '', end: pe.end || '', place: pe.place || '', city: pe.city || ''};
+  try { await S.db.doc('brackets/' + pid).set({post: pid, owner: d.owner || S.me, cats, apr, ev, updated: Date.now()}); if (ok) toast(ok); return true; }
   catch (er) { toast(errMsg(er, 'Não foi possível salvar a chave.')); return false; } }
 function brBar(p) { const cats = brCats(p.id), can = canBr(p); if (!cats.length && !can) return ''; const wt = can ? insCount(p.id, 'wait') : 0;
   const drawn = cats.filter(c => c.draw).length, np = cats.reduce((s, c) => s + c.players.length, 0);
@@ -792,12 +794,13 @@ function bmBox(c, r, m, can, pid) {
     return `<div class="pl${cls}${pl && pl.u && pl.u === S.me ? ' me' : ''}">${pl && pl.seed ? `<small>${pl.seed}</small>` : ''}<span class="n">${esc(plName(c, i))}</span><span class="g">${esc(g)}</span></div>`; };
   const wh = (c.when || {})[k], ed = can && ready, tag = ed ? 'button' : 'div';
   return `<${tag} class="bm${ed ? ' edit' : ''}"${ed ? ` data-act="brm" data-id="${esc(pid)}" data-r="${r}" data-m="${m}"` : ''}>${line(a, 0)}${line(b, 1)}${wh && !ok ? `<span class="wh">🕒 ${esc(wh)}</span>` : ''}</${tag}>`; }
-function drawView(pid) {
-  const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return '<p class="note">Este torneio foi removido.</p>';
-  const ev = p.event, cats = brCats(pid), can = canBr(p), c = cats.find(x => x.id === S.brCat) || cats[0];
+function drawView(pid, pubDoc) {
+  const p = pubDoc ? {id: pid, event: pubDoc.ev || {}, author: ''} : S.posts.find(x => x.id === pid); if (!p || (!pubDoc && !isEv(p))) return '<p class="note">Este torneio foi removido.</p>';
+  const ev = p.event, cats = pubDoc ? pubDoc.cats || [] : brCats(pid), can = !pubDoc && canBr(p), c = cats.find(x => x.id === S.brCat) || cats[0];
   let out = `<div class="ahead"><h2>${esc(ev.name)}</h2><p>${esc([fdate(ev.date) + (ev.end && ev.end !== ev.date ? ' a ' + fdate(ev.end) : ''), ev.place || ev.city].filter(Boolean).join(' · '))}</p></div>`;
   if (can) { const wt = insCount(pid, 'wait'), ok = insCount(pid, 'ok'); out += `<button class="seekb" style="border-top:0;border-bottom:1px solid var(--line)" data-act="aprlist" data-id="${esc(pid)}">📋 <span><b>Inscrições</b> · ${ok} ${ok === 1 ? 'aprovada' : 'aprovadas'}${wt ? ` <span class="pill wait">${wt} para aprovar</span>` : ''}</span><span class="ar">›</span></button>`; }
   if (cats.length || can) out += `<div class="chips">${cats.map(x => `<button class="btn sm${c && x.id === c.id ? '' : ' ghost'}" data-act="brcat" data-f="${esc(x.id)}">${esc(x.name)}${x.draw ? ' 🏆' : ''}</button>`).join('')}${can ? '<button class="btn sm ghost" data-act="brnewcat">+ Categoria</button>' : ''}</div>`;
+  if (pubDoc && !c) return out + '<p class="note">As chaves deste torneio ainda não foram montadas.</p>';
   if (!c) return out + (can ? emptyBox('Monte as chaves', 'Crie as categorias (ex.: 3ª classe, Duplas mistas), inscreva os jogadores e sorteie a chave de mata-mata.', '+ Criar categoria', 'brnewcat') : '<p class="note">O organizador ainda não montou as chaves deste torneio.</p>');
   const n = c.players.length;
   if (!c.draw) {
@@ -806,7 +809,7 @@ function drawView(pid) {
       const sug = q ? approvedFor(pid, c, true).filter(u => !have.has(u) && nm(u).toLowerCase().includes(q)).slice(0, 8) : [];
       out += `<form class="brform" id="brf"><input type="search" name="q" placeholder="Nome do jogador ou dupla (ex.: Ana / Bia)" autocomplete="off" maxlength="60"><button class="btn">Adicionar</button></form>
       ${sug.length ? `<div class="brlist">${sug.map(u => `<button class="row" data-act="brpick" data-uid="${esc(u)}">${av(u, 34)}<span class="who"><b>${esc(nm(u))}</b><small>Inscrição aprovada · toque para colocar na chave</small></span></button>`).join('')}</div>` : ''}`; }
-    out += n ? c.players.map((pl, i) => `<div class="row">${pl.u ? av(pl.u, 38) : `<span class="av" style="--s:38px;--h:${hue(pl.n)}">${esc(pl.n.charAt(0).toUpperCase())}</span>`}<span class="who">${pl.u ? `<b>${esc(pl.n)}</b>` : `<b>${esc(pl.n)}</b>`}<small>${pl.seed ? 'Cabeça de chave nº ' + pl.seed : pl.u ? esc(sub2(pl.u) || 'No app') : 'Sem conta no app'}</small></span>
+    out += n ? c.players.map((pl, i) => `<div class="row">${pl.u && prof(pl.u).name ? av(pl.u, 38) : `<span class="av" style="--s:38px;--h:${hue(pl.n)}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`}<span class="who"><b>${esc(plName(c, i))}</b><small>${pl.seed ? 'Cabeça de chave nº ' + pl.seed : pl.u ? esc(sub2(pl.u) || 'No app') : 'Sem conta no app'}</small></span>
       ${can ? `<button class="btn sm${pl.seed ? '' : ' ghost'}" data-act="brseed" data-id="${esc(pid)}" data-i="${i}" aria-label="Cabeça de chave">${pl.seed ? '★ ' + pl.seed : '☆'}</button><button class="ib" data-act="brrm" data-id="${esc(pid)}" data-i="${i}" aria-label="Remover">✕</button>` : ''}</div>`).join('')
       : `<p class="note">${can ? 'Quem se inscreve pelo app entra aqui quando você aprova a inscrição (em 📋 Inscrições, depois do pagamento). Para quem não tem conta no app, escreva o nome acima e toque em Adicionar.' : 'Ninguém inscrito ainda.'}</p>`;
     if (can) { const gl = approvedFor(pid, c);
@@ -820,7 +823,7 @@ function drawView(pid) {
   if (ch !== null && ch >= 0) out += `<div class="champ"><span class="e">🏆</span><span><small>Campeão · ${esc(c.name)}</small><b>${esc(plName(c, ch))}</b></span></div>`;
   out += `<div class="brk">${[...Array(R)].map((_, r) => `<div class="rnd"><h4>${roundName(r, R)}</h4>${[...Array(c.draw.length >> (r + 1))].map((_, m) => bmBox(c, r, m, can, pid)).join('')}</div>`).join('')}</div>`;
   out += can ? `<p class="note">Toque num jogo com borda azul para lançar o placar, o W.O. ou o horário. Quem vence avança sozinho na chave. Estes jogos não contam no ranking.</p>` : '';
-  out += `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button>${can ? `<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
+  out += pubDoc ? '' : `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button><button class="btn ghost" data-act="brlink" data-id="${esc(pid)}">Copiar link das chaves</button></div><div class="pbtns">${can ? `<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
   return out;
 }
 function inscSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, g = goingRec(pid, S.me), st = g ? insSt(pid, S.me) : '', names = catNames(p), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas;
@@ -839,6 +842,12 @@ function aprSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid)
   <div>${l.length ? l.map(g => { const s = insSt(pid, g.user), wa = waLink(prof(g.user).whats); return `<div class="insrow">${av(g.user, 44)}<div><button class="who" data-act="prof" data-uid="${esc(g.user)}"><b>${esc(nm(g.user))}</b><small>${esc([(g.cats || []).join(', ') || 'Sem categoria escolhida', 'pediu ' + ago(g.created)].join(' · '))}</small></button>
     <div class="acts2">${s === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : s === 'no' ? '<span class="pill no">Recusada</span>' : '<span class="pill wait">Aguardando</span>'}</div>
     <div class="acts2">${s !== 'ok' ? `<button class="btn sm" data-act="apr" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Aprovar (pago)</button>` : ''}${s === 'wait' ? `<button class="btn sm ghost" data-act="aprno" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Recusar</button>` : ''}${s !== 'wait' ? `<button class="btn sm ghost" data-act="aprundo" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Voltar para aguardando</button>` : ''}${wa && s === 'wait' ? `<button class="btn sm wa" data-act="aprwa" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Cobrar no WhatsApp</button>` : ''}</div></div></div>`; }).join('') : '<p class="note">Ninguém pediu inscrição ainda. Quem tocar em <b>Inscrever-se</b> no torneio aparece aqui.</p>'}</div>`; }); }
+function pubView() { const P = S.pub;
+  if (P.st === 'loading') return '<p class="note">Carregando as chaves…</p>';
+  if (P.st !== 'ok') return `<div class="empty"><img src="logo-512.png" alt="" style="width:120px;margin:28px auto 4px;display:block"><h2>Chaves não encontradas</h2><p>O link pode estar errado ou o torneio foi removido.</p><button class="btn" data-act="publogin">Entrar no Altri Tennis</button></div>`;
+  return drawView(P.id, P.d) + `<div class="note" style="text-align:center">Quer se inscrever nos próximos torneios, marcar quadra e entrar no ranking?<div class="pbtns" style="padding:10px 0 0"><button class="btn" data-act="publogin">Entrar ou criar conta</button></div></div>`; }
+async function loadPub(id) { S.pub = {id, st: 'loading'}; render();
+  try { const x = await FB.getDoc(FB.doc(FB.fs, 'brackets/' + id)); S.pub = x.exists() ? {id, st: 'ok', d: x.data()} : {id, st: 'none'}; } catch (e) { S.pub = {id, st: 'err'}; } render(); }
 function brCatSheet(pid, ren) { openS(() => { const p = S.posts.find(x => x.id === pid), c = ren ? brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0] : null;
   const have = new Set(brCats(pid).map(x => x.name.toLowerCase())), sug = ren ? [] : String((p && p.event.cats) || '').split(/[,;·]|\s+e\s+/).map(s => s.trim()).filter(s => s && s.length <= 40 && !have.has(s.toLowerCase()));
   $('#sbox').innerHTML = `<div class="grab"></div><h2>${ren ? 'Renomear categoria' : 'Nova categoria'}</h2><form id="brcf" class="form" style="padding:0" data-pid="${esc(pid)}"${ren && c ? ` data-cid="${esc(c.id)}"` : ''}>
@@ -1028,7 +1037,7 @@ function render() {
   const ae = document.activeElement, ak = ae && ae.form && ae.name && ae.closest('#main') ? [fk(ae.form), ae.name] : null;
   const cars = [...document.querySelectorAll('.car')].map(c => [c.dataset.id, c.scrollLeft]), dd = document.querySelector('.days'), dx = dd ? dd.scrollLeft : 0;
   const r = S.route;
-  $('#main').innerHTML = !S.me ? (S.status === 'login' ? (CONFIG_OK ? login() : setup()) : '<p class="note">Carregando…</p>') : r.t === 'home' ? home() : r.t === 'torneios' ? torneios() : r.t === 'quadras' ? quadras() : r.t === 'ranking' ? ranking() : r.t === 'explore' ? explore() : r.t === 'act' ? activity() : r.t === 'prof' ? profile(r.uid) : r.t === 'fol' ? folList(r.uid, r.m) : r.t === 'court' ? courtView(r.id) : r.t === 'panel' ? panel() :
+  $('#main').innerHTML = !S.me && S.pub ? pubView() : !S.me ? (S.status === 'login' ? (CONFIG_OK ? login() : setup()) : '<p class="note">Carregando…</p>') : r.t === 'home' ? home() : r.t === 'torneios' ? torneios() : r.t === 'quadras' ? quadras() : r.t === 'ranking' ? ranking() : r.t === 'explore' ? explore() : r.t === 'act' ? activity() : r.t === 'prof' ? profile(r.uid) : r.t === 'fol' ? folList(r.uid, r.m) : r.t === 'court' ? courtView(r.id) : r.t === 'panel' ? panel() :
     r.t === 'draw' ? drawView(r.id) : r.t === 'ads' ? adsView() : r.t === 'ad' ? adView(r.id) :
     r.t === 'post' ? ((p => p ? postCard(p) : '<p class="note">Esta publicação foi removida.</p>')(S.posts.find(p => p.id === r.id))) : '';
   for (const [k, vals] of keep) { const f = [...document.querySelectorAll('#main form')].find(x => fk(x) === k); if (f) { vals.forEach(([n, v]) => { if (f.elements[n]) f.elements[n].value = v; }); if (ak && ak[0] === k && f.elements[ak[1]]) f.elements[ak[1]].focus({preventScroll: true}); } }
@@ -1253,6 +1262,8 @@ document.addEventListener('click', async e => {
     case 'newad': closeSheet($('#ssheet')); openAd(null); break;
     case 'draw': if (inSheet) closeSheet(inSheet); S.brq = ''; S.brCat = null; go({t: 'draw', id}); break;
     case 'brcat': S.brCat = t.dataset.f; S.brq = ''; render(); break;
+    case 'publogin': S.pub = null; try { history.replaceState(null, '', location.pathname); } catch (er) {} S.deepLink = ''; render(); break;
+    case 'brlink': { const u = APP_URL + '#chaves-' + id; try { await navigator.clipboard.writeText(u); toast('Link copiado! Quem abrir vê as chaves, mesmo sem conta.'); } catch (er) { prompt('Copie o link:', u); } break; }
     case 'brnewcat': if (need()) brCatSheet(S.route.id, false); break;
     case 'brren': brCatSheet(id, true); break;
     case 'brsug': { const i = $('#brcf') && $('#brcf').elements.name; if (i) i.value = t.dataset.f; break; }
@@ -1278,7 +1289,7 @@ document.addEventListener('click', async e => {
     case 'brshare': { const p = S.posts.find(x => x.id === id), c = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!p || !c || !c.draw) break; const R = brRounds(c), ch = brChamp(c);
       let cur = -1; for (let r = 0; r < R && cur < 0; r++) for (let m = 0; m < c.draw.length >> (r + 1); m++) { const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1); if (a >= 0 && b >= 0 && brWin(c, r, m) === null) { cur = r; break; } }
       const games = cur >= 0 ? [...Array(c.draw.length >> (cur + 1))].map((_, m) => [brEnt(c, cur, m, 0), brEnt(c, cur, m, 1), m]).filter(([a, b, m]) => a >= 0 && b >= 0 && brWin(c, cur, m) === null).map(([a, b, m]) => `• ${plName(c, a)} x ${plName(c, b)}${(c.when || {})[cur + '_' + m] ? ' (' + c.when[cur + '_' + m] + ')' : ''}`) : [];
-      openWa([`🏆 ${p.event.name} · ${c.name}`, ch !== null && ch >= 0 ? `Campeão: ${plName(c, ch)} 🎾` : '', games.length ? roundName(cur, R) + ':\n' + games.join('\n') : '', 'Veja a chave completa no Altri Tennis: ' + APP_URL + '#post-' + id].filter(Boolean).join('\n\n')); break; }
+      openWa([`🏆 ${p.event.name} · ${c.name}`, ch !== null && ch >= 0 ? `Campeão: ${plName(c, ch)} 🎾` : '', games.length ? roundName(cur, R) + ':\n' + games.join('\n') : '', 'Veja a chave completa (abre sem precisar de conta): ' + APP_URL + '#chaves-' + id].filter(Boolean).join('\n\n')); break; }
     case 'ads': if (S.route.t !== 'ads') go({t: 'ads'}); break;
     case 'ad': go({t: 'ad', id}); break;
     case 'adcat': S.adcat = t.dataset.f; render(); break;
@@ -1465,8 +1476,9 @@ function startData(uid) {
 /* links compartilhados: #post-ID abre a publicação, #quadra-ID abre a agenda da quadra */
 S.deepLink = location.hash;
 function deep() {
-  const h = S.deepLink || '', mp = h.match(/^#post-([A-Za-z0-9]+)$/), mq = h.match(/^#quadra-([A-Za-z0-9]+)$/);
-  if (!S.me || S.onboard || (!mp && !mq)) return;
+  const h = S.deepLink || '', mp = h.match(/^#post-([A-Za-z0-9]+)$/), mq = h.match(/^#quadra-([A-Za-z0-9]+)$/), mc = h.match(/^#chaves-([A-Za-z0-9]+)$/);
+  if (!S.me || S.onboard || (!mp && !mq && !mc)) return;
+  if (mc && S.posts.some(x => x.id === mc[1])) { S.deepLink = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => { S.brCat = null; S.brq = ''; go({t: 'draw', id: mc[1]}); }, 0); }
   if (mp && S.posts.some(x => x.id === mp[1])) { S.deepLink = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go({t: 'post', id: mp[1]}), 0); }
   if (mq && courtOf(mq[1])) { S.deepLink = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go({t: 'court', id: mq[1]}), 0); }
 }
@@ -1535,7 +1547,8 @@ async function boot() {
   S.status = 'login'; render();
   FB.onAuthStateChanged(FB.auth, async u => {
     if (S.demo) return;
-    if (!u) { unsubs.forEach(f => { try { f(); } catch (e) {} }); unsubs = []; S.me = null; S.canEdit = false; S.status = 'login'; render(); return; }
+    if (!u) { unsubs.forEach(f => { try { f(); } catch (e) {} }); unsubs = []; S.me = null; S.canEdit = false; S.status = 'login'; const mc = (S.deepLink || '').match(/^#chaves-([A-Za-z0-9]+)$/); if (mc) loadPub(mc[1]); else render(); return; }
+    S.pub = null;
     S.db = fbDb(); S.me = u.uid; S.authName = u.displayName || ''; S.email = u.email || ''; S.hasPass = (u.providerData || []).some(x => x.providerId === 'password'); S.status = 'loading';
     try { S.canEdit = (await FB.getDoc(FB.doc(FB.fs, 'admins/' + u.uid))).exists(); } catch (e) { S.canEdit = false; }
     startData(u.uid);

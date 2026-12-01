@@ -91,7 +91,7 @@ service cloud.firestore {
       allow delete: if signed() && (resource.data.author == me() || admin());
     }
     match /brackets/{id} {
-      allow read: if signed();
+      allow read: if true;
       allow create, update: if signed() && data().post == id && data().cats is list && data().cats.size() <= 20 && (admin() || (org() && get(/databases/$(database)/documents/posts/$(id)).data.author == me()));
       allow delete: if signed() && (admin() || get(/databases/$(database)/documents/posts/$(id)).data.author == me());
     }
