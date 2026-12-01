@@ -255,6 +255,8 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--soft);white-space:nowrap}.pill.ok{background:#1f9d5522;color:#1f9d55}.pill.no{background:#c0303022;color:#c03030}.pill.wait{background:#cddf3a44;color:light-dark(#4d5a00,#cddf3a)}
 .insrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.insrow .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .ckl,.form label.ckl{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600}.ckl input{width:22px;min-height:22px;flex:none}
+.wchips{display:flex;flex-wrap:wrap;gap:6px}.wchip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border-radius:99px;background:var(--tint);border:1px solid var(--acc);font-weight:600;font-size:14px}.wchip button{border:0;background:none;color:var(--soft);min-width:28px;min-height:28px;font-size:15px}
+.olist .row mark{background:none;color:var(--acc);font-weight:800}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -910,7 +912,8 @@ function activity() {
     ...S.going.filter(g => my.has(g.post) && g.user !== S.me).map(g => ({t: g.created, u: g.user, x: 'pediu inscrição no seu torneio.', id: g.post})),
     ...S.brackets.flatMap(b => { const a = (b.apr || {})[S.me]; return a && a.by && a.by !== S.me ? [{t: a.at, u: a.by, x: a.s === 'ok' ? 'aprovou sua inscrição no torneio. 🎾' : 'recusou sua inscrição no torneio.', id: b.id}] : []; }),
     ...S.matches.filter(m => m.a === S.me && m.status !== 'pending').map(m => ({t: m.confirmedAt || m.created, u: m.b, x: m.status === 'ok' ? 'confirmou o placar do jogo de vocês.' : 'contestou o placar lançado.'})),
-    ...S.bookings.filter(b => b.user === S.me && (b.players || []).length > 1).map(b => ({t: b.joinedAt || b.created, u: (b.players || []).find(x => x !== S.me), x: `entrou no seu jogo de ${dayWord(b.date).toLowerCase()} às ${b.time}.`}))
+    ...S.bookings.filter(b => b.user !== S.me && (b.players || []).includes(S.me) && (b.invited || []).includes(S.me)).map(b => ({t: b.created, u: b.user, x: `marcou um jogo com você ${dayWord(b.date).toLowerCase()} às ${b.time}.`})),
+    ...S.bookings.filter(b => b.user === S.me && (b.players || []).length > 1 && b.joinedAt).map(b => ({t: b.joinedAt || b.created, u: (b.players || []).find(x => x !== S.me), x: `entrou no seu jogo de ${dayWord(b.date).toLowerCase()} às ${b.time}.`}))
   ].filter(x => x.u && !isBlocked(x.u)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 80);
   const pend = pendingForMe();
   return (pend.length ? `<h2 class="sec">Confirme os resultados</h2>${pend.map(m => scoreBox(m, {confirm: true})).join('')}` : '') +
@@ -1089,15 +1092,31 @@ function openCourt(c) { if (!need()) return; const f = $('#qform'); f.reset(); S
   if (c) { f.elements.slot.value = String(c.slot || 60); f.elements.lights.value = c.lights ? '1' : ''; } else { f.elements.city.value = prof(S.me).city || ''; f.elements.condo.value = prof(S.me).condo || ''; }
   $('#qcoverprev').outerHTML = c && c.cover ? `<img class="qimg" id="qcoverprev" style="width:56px;height:56px" ${src(c.cover)} alt="">` : '<span class="qimg" id="qcoverprev" style="width:56px;height:56px;font-size:24px">🎾</span>';
   showSheet('qsheet'); loadImgs($('#qsheet')); }
+function renderBkWith() {
+  const f = $('#bform'); if (!f) return; const need = Number(f.elements.need.value) || 2, box = $('#bkwith'), inp = f.elements.wq, ol = $('#bklist');
+  S.bkWith = (S.bkWith || []).slice(0, need - 1);
+  box.innerHTML = S.bkWith.length ? `<div class="wchips">${S.bkWith.map(u => `<span class="wchip">${av(u, 26)}${esc(nm(u))}<button type="button" data-act="bkrm" data-uid="${esc(u)}" aria-label="Tirar">✕</button></span>`).join('')}</div>` : '';
+  const full = S.bkWith.length >= need - 1; inp.hidden = full; inp.placeholder = need === 4 ? `Digite o nome (faltam ${need - 1 - S.bkWith.length})` : 'Digite o nome do adversário';
+  const q = full ? '' : inp.value.trim().toLowerCase();
+  if (!q) { ol.hidden = true; ol.innerHTML = ''; loadImgs(box); return; }
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), nq = norm(q);
+  const l = people().filter(u => !S.bkWith.includes(u) && norm(nm(u)).split(/\s+/).some(w => w.startsWith(nq)) || (!S.bkWith.includes(u) && nq.length > 2 && norm(nm(u)).includes(nq)))
+    .sort((a, b) => (isFol(b) - isFol(a)) || (prof(b).condo === prof(S.me).condo) - (prof(a).condo === prof(S.me).condo) || nm(a).localeCompare(nm(b), 'pt-BR')).slice(0, 8);
+  const hl = n => { const i = norm(n).indexOf(nq); return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + nq.length)) + '</mark>' + esc(n.slice(i + nq.length)); };
+  ol.hidden = false; ol.innerHTML = l.length ? l.map(u => `<button type="button" class="row" data-act="bkadd" data-uid="${esc(u)}">${av(u, 36)}<span class="who"><b>${hl(nm(u))}</b><small>${esc(sub2(u) || 'Jogador do app')}</small></span></button>`).join('') : '<p class="note" style="margin:8px">Ninguém com esse nome no app. Ele pode criar a conta e entrar no jogo depois.</p>';
+  loadImgs(box); loadImgs(ol);
+}
 function slotSheet(courtId, date, time) {
-  const c = courtOf(courtId); if (!c || !need()) return;
+  const c = courtOf(courtId); if (!c || !need()) return; S.bkWith = [];
   openS(() => { $('#sbox').innerHTML = `<div class="grab"></div><h2>Marcar ${esc(time)}</h2><p class="sub">${esc(c.name)} · ${esc(c.condo || '')} · ${esc(dayWord(date))}</p>
   <form id="bform" style="display:grid;gap:10px" data-court="${esc(courtId)}" data-date="${esc(date)}" data-time="${esc(time)}">
     <label class="l">Jogo<select name="need"><option value="2">Simples (2 jogadores)</option><option value="4">Duplas (4 jogadores)</option></select></label>
+    <label class="l" for="bkwq">Com quem você vai jogar? (opcional)</label>
+    <div id="bkwith"></div><input type="search" id="bkwq" name="wq" autocomplete="off" maxlength="40"><div class="olist" id="bklist" hidden></div>
     <label class="toggle"><input type="checkbox" name="open"> Procuro parceiro (aparece em Jogos abertos)</label>
     <input type="text" name="note" maxlength="100" placeholder="Recado (opcional), ex.: nível 4ª classe, levo as bolas">
     ${c.rules ? `<p class="note" style="margin:0"><b>Regras da quadra:</b> ${esc(c.rules)}</p>` : ''}
-    <div class="two"><button type="button" class="btn ghost" data-act="sclose2">Cancelar</button><button class="btn">Marcar horário</button></div><p class="msg"></p></form>`; });
+    <div class="two"><button type="button" class="btn ghost" data-act="sclose2">Cancelar</button><button class="btn">Marcar horário</button></div><p class="msg"></p></form>`; renderBkWith(); });
 }
 function bkSheet(id) {
   openS(() => { const b = S.bookings.find(x => x.id === id); if (!b) { closeSheet($('#ssheet')); return; }
@@ -1270,6 +1289,8 @@ document.addEventListener('click', async e => {
     case 'like': if (need()) like(id); break;
     case 'save': if (need()) { await toggle('saves', id + '__' + S.me, saved(id), {post: id, user: S.me, created: Date.now()}); toast(saved(id) ? 'Removido dos salvos' : 'Salvo no seu perfil'); } break;
     case 'insc': if (need()) inscSheet(id); break;
+    case 'bkadd': { const f = $('#bform'); if (!f) break; if (!S.bkWith.includes(uid)) S.bkWith.push(uid); f.elements.wq.value = ''; renderBkWith(); if (!f.elements.wq.hidden) f.elements.wq.focus(); break; }
+    case 'bkrm': S.bkWith = (S.bkWith || []).filter(x => x !== uid); renderBkWith(); break;
     case 'inscdel': try { await S.db.doc('going/' + key(id + '__' + S.me)).delete(); closeSheet($('#ssheet')); toast('Pedido de inscrição cancelado'); } catch (er) { toast(errMsg(er, 'Não foi possível cancelar.')); } break;
     case 'inscwa': { const p = S.posts.find(x => x.id === id); if (p) openWa(`Oi! Pedi inscrição no ${p.event.name} pelo Altri Tennis${(goingRec(id, S.me) || {}).cats && goingRec(id, S.me).cats.length ? ' (' + goingRec(id, S.me).cats.join(', ') + ')' : ''}. Como faço o pagamento?`, prof(p.author).whats); break; }
     case 'aprlist': aprSheet(id); break;
@@ -1313,10 +1334,11 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('keydown', e => { if ($('#story').hidden) return; if (e.key === 'ArrowRight') nextStory(); else if (e.key === 'ArrowLeft') prevStory(); else if (e.key === 'Escape') closeStory(); });
-document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (f.id === 'brf') { S.brq = e.target.value; render(); } if (e.target.name === 'oq') renderOpp(); });
+document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (f.id === 'brf') { S.brq = e.target.value; render(); } if (f.id === 'bform' && (e.target.name === 'wq' || e.target.name === 'need')) renderBkWith(); if (e.target.name === 'oq') renderOpp(); });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'pfile') { const fs = [...el.files].slice(0, 5); S.files = fs; $('#pthumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#ppick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Escolher fotos (até 5)'; }
+  if (el.form && el.form.id === 'bform' && el.name === 'need') renderBkWith();
   if (el.id === 'afile') { const fs = [...el.files].slice(0, 5); S.adFiles = fs; $('#athumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#apick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Fotos do item (até 5)'; }
   if (el.id === 'tfile' && el.files[0]) { S.tPoster = el.files[0]; $('#tposter').outerHTML = `<img class="qimg" id="tposter" style="width:56px;height:56px" src="${URL.createObjectURL(el.files[0])}" alt="">`; $('#tpostertxt').textContent = 'Cartaz escolhido · toque para trocar'; }
   if (el.id === 'qfile' && el.files[0]) { S.qCover = el.files[0]; $('#qcoverprev').outerHTML = `<img class="qimg" id="qcoverprev" style="width:56px;height:56px" src="${URL.createObjectURL(el.files[0])}" alt="">`; $('#qcovertxt').textContent = 'Foto escolhida · toque para trocar'; }
@@ -1377,8 +1399,10 @@ document.addEventListener('submit', async e => {
       closeSheet($('#qsheet')); toast('Quadra atualizada'); }
     else if (f.id === 'bform') { const {court, date, time} = f.dataset;
       if (S.bookings.filter(b => b.court === court && b.user === S.me && upcoming(b)).length >= 2) return msg('Você já tem 2 horários marcados nesta quadra. Cancele um para marcar outro.');
-      busy(true); await S.db.doc('bookings/' + bkId(court, date, time)).create({court, date, time, user: S.me, players: [S.me], need: Number(v('need')) || 2, open: f.elements.open.checked, note: v('note'), created: Date.now()});
-      closeSheet($('#ssheet')); toast(f.elements.open.checked ? 'Marcado! Seu jogo está em Jogos abertos.' : 'Horário marcado!'); }
+      const nd = Number(v('need')) || 2, withU = (S.bkWith || []).slice(0, nd - 1), open = f.elements.open.checked && withU.length < nd - 1;
+      if (v('wq') && !withU.length) return msg('Toque no nome do jogador na lista para escolher (ou apague o que digitou).');
+      busy(true); await S.db.doc('bookings/' + bkId(court, date, time)).create({court, date, time, user: S.me, players: [S.me, ...withU], invited: withU, need: nd, open, note: v('note'), created: Date.now()});
+      closeSheet($('#ssheet')); S.bkWith = []; toast(open ? 'Marcado! Seu jogo está em Jogos abertos.' : withU.length ? `Horário marcado com ${withU.map(first).join(', ')}!` : 'Horário marcado!'); }
     else if (f.id === 'seekf') { const w = v('whats'); if (w) await S.db.doc('profiles/' + key(S.me)).set(Object.assign({}, prof(S.me), {uid: S.me, whats: w}));
       await S.db.doc('seeking/' + key(f.dataset.post + '__' + S.me)).set({post: f.dataset.post, user: S.me, note: v('note'), created: Date.now()}); toast('Você entrou na lista!'); }
     else if (f.id === 'ccf') { const text = v('t'); if (!text || !S.cpost) return; f.elements.t.value = ''; await S.db.collection('comments').add({post: S.cpost, author: S.me, text, created: Date.now()}); }
