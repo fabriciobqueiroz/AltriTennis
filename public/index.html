@@ -252,6 +252,9 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .champ{display:flex;align-items:center;gap:12px;margin:8px 14px 10px;padding:14px;border-radius:14px;background:var(--deep);color:#fff}.champ .e{font-size:34px}.champ small{display:block;color:#cfe3e1;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}.champ b{font:800 26px/1.05 var(--C);color:var(--ball)}
 .brlist{display:grid;max-height:240px;overflow:auto;margin:0 14px 8px;border:1px solid var(--line);border-radius:12px}.brlist .row{padding:8px 10px}
 .brform{display:flex;gap:8px;padding:0 14px 8px}.brform input{flex:1}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--soft);white-space:nowrap}.pill.ok{background:#1f9d5522;color:#1f9d55}.pill.no{background:#c0303022;color:#c03030}.pill.wait{background:#cddf3a44;color:light-dark(#4d5a00,#cddf3a)}
+.insrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.insrow .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ckl,.form label.ckl{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600}.ckl input{width:22px;min-height:22px;flex:none}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -609,11 +612,11 @@ function media(p) {
 }
 const inscBtn = ev => { if (!(ev.link && /^https?:\/\//i.test(ev.link))) return ''; if (!inscOpen(ev)) return '<span class="insc closed">Inscrições encerradas</span>'; return `<a class="insc" ${linkAttrs(ev.link)}>Fazer inscrição ↗${ev.fee ? `<small>${esc(ev.fee)}</small>` : ''}</a>`; };
 function evStrip(p) {
-  const ev = p.event, g = goingOf(p.id), on = isGoing(p.id), past = dLeft(evEnd(ev)) < 0;
+  const ev = p.event, g = goingOf(p.id).filter(x => insSt(p.id, x.user) === 'ok'), wt = insCount(p.id, 'wait'), on = isGoing(p.id), past = dLeft(evEnd(ev)) < 0, st = on ? insSt(p.id, S.me) : '';
   return `<div class="evs">${dateBox(ev.date)}<div class="info"><h3>${esc(ev.name)}</h3><p>${esc(fdate(ev.date) + (ev.time ? ' · ' + ev.time : ''))}${cdTag(ev)}</p>
   <p>${[ev.fee ? 'Inscrição ' + ev.fee : '', ev.prize].filter(Boolean).map(esc).join(' · ')}</p>
-  <p>${g.length ? `<span class="stack">${g.slice(0, 3).map(x => av(x.user, 22)).join('')}</span> ` : ''}${ev.vagas > 0 ? `${Math.min(g.length, ev.vagas)}/${ev.vagas} vagas` : `${g.length} ${g.length === 1 ? 'vai jogar' : 'vão jogar'}`}</p></div>
-  ${past ? '' : `<button class="go${on ? ' on' : ''}" data-act="going" data-id="${esc(p.id)}">${on ? 'Vou jogar ✓' : 'Vou jogar'}</button>`}</div>${inscBtn(ev)}`;
+  <p>${g.length ? `<span class="stack">${g.slice(0, 3).map(x => av(x.user, 22)).join('')}</span> ` : ''}${ev.vagas > 0 ? `${Math.min(g.length, ev.vagas)}/${ev.vagas} vagas confirmadas` : `${g.length} ${g.length === 1 ? 'inscrito confirmado' : 'inscritos confirmados'}`}${wt ? ` · ${wt} aguardando` : ''}</p></div>
+  ${past && !on ? '' : `<button class="go${on ? ' on' : ''}" data-act="insc" data-id="${esc(p.id)}">${!on ? 'Inscrever-se' : st === 'ok' ? 'Inscrito ✓' : st === 'no' ? 'Recusada' : 'Aguardando'}</button>`}</div>${inscBtn(ev)}`;
 }
 function seekBar(p) {
   const l = S.seeking.filter(x => x.post === p.id && !isBlocked(x.user)), past = dLeft(evEnd(p.event)) < 0; if (past && !l.length) return '';
@@ -686,7 +689,7 @@ function torneios() {
   const list = S.tTab === 'past' ? past : S.tTab === 'mine' ? all.filter(p => isGoing(p.id) || p.author === S.me) : next;
   return notes() + `<div class="seg"><button data-act="ttab" data-f="next" class="${S.tTab === 'next' ? 'on' : ''}">Próximos</button><button data-act="ttab" data-f="mine" class="${S.tTab === 'mine' ? 'on' : ''}">Meus</button><button data-act="ttab" data-f="past" class="${S.tTab === 'past' ? 'on' : ''}">Encerrados</button></div>
   ${canEv() ? '<div class="pbtns"><button class="btn" data-act="newtorneio">+ Divulgar torneio</button></div>' : `<p class="note">Organiza torneios? ${S.myReq ? 'Seu pedido de autorização já foi enviado ao administrador.' : '<button class="lnk" style="color:var(--acc)" data-act="askorg">Peça autorização</button> para divulgar aqui.'}</p>`}
-  ${list.length ? list.map(p => { const e = p.event, g = goingOf(p.id).length; return `<button class="ecard${dLeft(evEnd(e)) < 0 ? ' past' : ''}" data-act="post" data-id="${esc(p.id)}">${dateBox(e.date)}<span class="info"><h3>${esc(e.name)}</h3><p>${esc([e.place, e.city].filter(Boolean).join(' · '))}${cdTag(e)}</p><p>${esc([e.cats, g ? g + (g === 1 ? ' vai jogar' : ' vão jogar') : ''].filter(Boolean).join(' · '))}</p></span><span style="color:var(--soft)">›</span></button>`; }).join('')
+  ${list.length ? list.map(p => { const e = p.event, g = goingOf(p.id).length; return `<button class="ecard${dLeft(evEnd(e)) < 0 ? ' past' : ''}" data-act="post" data-id="${esc(p.id)}">${dateBox(e.date)}<span class="info"><h3>${esc(e.name)}</h3><p>${esc([e.place, e.city].filter(Boolean).join(' · '))}${cdTag(e)}</p><p>${esc([e.cats, g ? g + (g === 1 ? ' inscrição' : ' inscrições') : ''].filter(Boolean).join(' · '))}</p></span><span style="color:var(--soft)">›</span></button>`; }).join('')
     : emptyBox(S.tTab === 'past' ? 'Nenhum torneio encerrado' : 'Nenhum torneio por enquanto', canEv() ? 'Divulgue o próximo torneio da região.' : 'Quando um organizador divulgar, aparece aqui.', canEv() ? 'Divulgar torneio' : '', 'newtorneio')}`;
 }
 function quadras() {
@@ -761,12 +764,21 @@ function doDraw(c) { const n = c.players.length, size = brSize(n), idx = c.playe
   const ranks = [...seeded, ...rest]; c.draw = seedOrder(size).map(k => k <= n ? ranks[k - 1] : -1); c.res = {}; c.when = {}; }
 const plName = (c, i) => i === -1 ? 'BYE' : i === null ? 'A definir' : (c.players[i] || {}).n || '?';
 const brChamp = c => c.draw ? brWin(c, brRounds(c) - 1, 0) : null;
-async function mutBr(pid, fn, ok) { const cats = JSON.parse(JSON.stringify(brCats(pid))); if (fn(cats) === false) return false;
-  try { await S.db.doc('brackets/' + pid).set({post: pid, owner: (brOf(pid) || {}).owner || S.me, cats, updated: Date.now()}); if (ok) toast(ok); return true; }
+const aprOf = (pid, u) => ((brOf(pid) || {}).apr || {})[u];
+const insSt = (pid, u) => { const a = aprOf(pid, u); return a ? a.s : 'wait'; };
+const goingRec = (pid, u) => S.going.find(g => g.post === pid && g.user === u);
+const insCount = (pid, s) => goingOf(pid).filter(g => !isBlocked(g.user) && insSt(pid, g.user) === s).length;
+const splitCats = s => String(s || '').split(/[,;·]|\s+e\s+/).map(x => x.trim()).filter(x => x && x.length <= 40);
+const catNames = p => { const out = []; (brCats(p.id).length ? brCats(p.id).map(c => c.name) : splitCats(p.event.cats)).forEach(n => { if (!out.some(x => x.toLowerCase() === n.toLowerCase())) out.push(n); }); return out; };
+const wantsCat = (pid, u, name) => { const g = goingRec(pid, u), cs = (g && g.cats) || []; return !cs.length || cs.some(x => x.toLowerCase() === name.toLowerCase()); };
+const approvedFor = (pid, c, any) => goingOf(pid).map(g => g.user).filter(u => insSt(pid, u) === 'ok' && !isBlocked(u) && !c.players.some(x => x.u === u) && (any || wantsCat(pid, u, c.name)));
+const dropFromOpen = (cs, u) => cs.forEach(c => { if (c.draw) return; const i = c.players.findIndex(x => x.u === u); if (i < 0) return; const s = c.players[i].seed; c.players.splice(i, 1); if (s) c.players.forEach(x => { if (x.seed > s) x.seed--; }); });
+async function mutBr(pid, fn, ok) { const d = brOf(pid) || {}, cats = JSON.parse(JSON.stringify(d.cats || [])), apr = JSON.parse(JSON.stringify(d.apr || {})); if (fn(cats, apr) === false) return false;
+  try { await S.db.doc('brackets/' + pid).set({post: pid, owner: d.owner || S.me, cats, apr, updated: Date.now()}); if (ok) toast(ok); return true; }
   catch (er) { toast(errMsg(er, 'Não foi possível salvar a chave.')); return false; } }
-function brBar(p) { const cats = brCats(p.id), can = canBr(p); if (!cats.length && !can) return '';
+function brBar(p) { const cats = brCats(p.id), can = canBr(p); if (!cats.length && !can) return ''; const wt = can ? insCount(p.id, 'wait') : 0;
   const drawn = cats.filter(c => c.draw).length, np = cats.reduce((s, c) => s + c.players.length, 0);
-  return `<button class="seekb" data-act="draw" data-id="${esc(p.id)}">🏆 <span>${cats.length ? `<b>Chaves</b> · ${cats.length} ${cats.length === 1 ? 'categoria' : 'categorias'} · ${np} ${np === 1 ? 'inscrito' : 'inscritos'}${drawn ? ` · ${drawn === cats.length ? 'chaves sorteadas' : drawn + ' sorteada' + (drawn > 1 ? 's' : '')}` : ''}` : '<b>Montar chaves</b>: categorias, inscritos e sorteio'}</span><span class="ar">›</span></button>`; }
+  return `<button class="seekb" data-act="draw" data-id="${esc(p.id)}">🏆 <span>${cats.length ? `<b>Chaves</b> · ${cats.length} ${cats.length === 1 ? 'categoria' : 'categorias'} · ${np} ${np === 1 ? 'inscrito' : 'inscritos'}${drawn ? ` · ${drawn === cats.length ? 'chaves sorteadas' : drawn + ' sorteada' + (drawn > 1 ? 's' : '')}` : ''}` : '<b>Montar chaves</b>: inscrições, categorias e sorteio'}${wt ? ` <span class="pill wait">${wt} para aprovar</span>` : ''}</span><span class="ar">›</span></button>`; }
 function bmBox(c, r, m, can, pid) {
   const a = brEnt(c, r, m, 0), b = brEnt(c, r, m, 1), k = r + '_' + m, x = (c.res || {})[k], ok = x && x.a === a && x.b === b, w = brWin(c, r, m), ready = a !== null && b !== null && a >= 0 && b >= 0;
   const line = (i, side) => { const pl = i >= 0 ? c.players[i] : null, g = ok ? (x.wo ? (x.w === side ? 'W.O.' : '') : (side === 0 ? x.s1 : x.s2).join(' ')) : '';
@@ -778,21 +790,22 @@ function drawView(pid) {
   const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return '<p class="note">Este torneio foi removido.</p>';
   const ev = p.event, cats = brCats(pid), can = canBr(p), c = cats.find(x => x.id === S.brCat) || cats[0];
   let out = `<div class="ahead"><h2>${esc(ev.name)}</h2><p>${esc([fdate(ev.date) + (ev.end && ev.end !== ev.date ? ' a ' + fdate(ev.end) : ''), ev.place || ev.city].filter(Boolean).join(' · '))}</p></div>`;
+  if (can) { const wt = insCount(pid, 'wait'), ok = insCount(pid, 'ok'); out += `<button class="seekb" style="border-top:0;border-bottom:1px solid var(--line)" data-act="aprlist" data-id="${esc(pid)}">📋 <span><b>Inscrições</b> · ${ok} ${ok === 1 ? 'aprovada' : 'aprovadas'}${wt ? ` <span class="pill wait">${wt} para aprovar</span>` : ''}</span><span class="ar">›</span></button>`; }
   if (cats.length || can) out += `<div class="chips">${cats.map(x => `<button class="btn sm${c && x.id === c.id ? '' : ' ghost'}" data-act="brcat" data-f="${esc(x.id)}">${esc(x.name)}${x.draw ? ' 🏆' : ''}</button>`).join('')}${can ? '<button class="btn sm ghost" data-act="brnewcat">+ Categoria</button>' : ''}</div>`;
   if (!c) return out + (can ? emptyBox('Monte as chaves', 'Crie as categorias (ex.: 3ª classe, Duplas mistas), inscreva os jogadores e sorteie a chave de mata-mata.', '+ Criar categoria', 'brnewcat') : '<p class="note">O organizador ainda não montou as chaves deste torneio.</p>');
   const n = c.players.length;
   if (!c.draw) {
     out += `<h2 class="sec">Inscritos · ${esc(c.name)} (${n})</h2>`;
     if (can) { const q = S.brq.trim().toLowerCase(), have = new Set(c.players.map(x => x.u).filter(Boolean));
-      const sug = q ? [S.me, ...people()].filter(u => u && !have.has(u) && nm(u).toLowerCase().includes(q)).slice(0, 8) : [];
+      const sug = q ? approvedFor(pid, c, true).filter(u => !have.has(u) && nm(u).toLowerCase().includes(q)).slice(0, 8) : [];
       out += `<form class="brform" id="brf"><input type="search" name="q" placeholder="Nome do jogador ou dupla (ex.: Ana / Bia)" autocomplete="off" maxlength="60"><button class="btn">Adicionar</button></form>
-      ${sug.length ? `<div class="brlist">${sug.map(u => `<button class="row" data-act="brpick" data-uid="${esc(u)}">${av(u, 34)}<span class="who"><b>${esc(nm(u))}</b><small>${esc(sub2(u) || 'No app')} · toque para inscrever</small></span></button>`).join('')}</div>` : ''}`; }
+      ${sug.length ? `<div class="brlist">${sug.map(u => `<button class="row" data-act="brpick" data-uid="${esc(u)}">${av(u, 34)}<span class="who"><b>${esc(nm(u))}</b><small>Inscrição aprovada · toque para colocar na chave</small></span></button>`).join('')}</div>` : ''}`; }
     out += n ? c.players.map((pl, i) => `<div class="row">${pl.u ? av(pl.u, 38) : `<span class="av" style="--s:38px;--h:${hue(pl.n)}">${esc(pl.n.charAt(0).toUpperCase())}</span>`}<span class="who">${pl.u ? `<b>${esc(pl.n)}</b>` : `<b>${esc(pl.n)}</b>`}<small>${pl.seed ? 'Cabeça de chave nº ' + pl.seed : pl.u ? esc(sub2(pl.u) || 'No app') : 'Sem conta no app'}</small></span>
       ${can ? `<button class="btn sm${pl.seed ? '' : ' ghost'}" data-act="brseed" data-id="${esc(pid)}" data-i="${i}" aria-label="Cabeça de chave">${pl.seed ? '★ ' + pl.seed : '☆'}</button><button class="ib" data-act="brrm" data-id="${esc(pid)}" data-i="${i}" aria-label="Remover">✕</button>` : ''}</div>`).join('')
-      : `<p class="note">${can ? 'Digite o nome acima. Quem tem conta no app aparece na lista para você tocar; quem não tem, é só escrever o nome e tocar em Adicionar.' : 'Ninguém inscrito ainda.'}</p>`;
-    if (can) { const gl = goingOf(pid).map(g => g.user).filter(u => !c.players.some(x => x.u === u));
+      : `<p class="note">${can ? 'Quem se inscreve pelo app entra aqui quando você aprova a inscrição (em 📋 Inscrições, depois do pagamento). Para quem não tem conta no app, escreva o nome acima e toque em Adicionar.' : 'Ninguém inscrito ainda.'}</p>`;
+    if (can) { const gl = approvedFor(pid, c);
       out += `${n >= 2 ? `<p class="note">Toque na ☆ para escolher os cabeças de chave: eles ficam em lados opostos da chave e pegam os BYEs primeiro. Com ${n} inscritos a chave é de ${brSize(n)}${brSize(n) > n ? `, com ${brSize(n) - n} BYE${brSize(n) - n > 1 ? 's' : ''}` : ''}.</p>` : ''}
-      <div class="pbtns">${gl.length ? `<button class="btn ghost" data-act="brgoing" data-id="${esc(pid)}">+ Quem marcou "Vou jogar" (${gl.length})</button>` : ''}<button class="btn" data-act="brdraw" data-id="${esc(pid)}"${n < 2 ? ' disabled' : ''}>🎲 Sortear chave</button></div>
+      <div class="pbtns">${gl.length ? `<button class="btn ghost" data-act="brgoing" data-id="${esc(pid)}">+ Aprovados (${gl.length})</button>` : ''}<button class="btn" data-act="brdraw" data-id="${esc(pid)}"${n < 2 ? ' disabled' : ''}>🎲 Sortear chave</button></div>
       <div class="pbtns"><button class="btn ghost" data-act="brren" data-id="${esc(pid)}">Renomear categoria</button><button class="btn ghost" style="color:#c03030" data-act="brdelcat" data-id="${esc(pid)}">Apagar categoria</button></div>`; }
     else out += '<p class="note">A chave desta categoria ainda não foi sorteada.</p>';
     return out;
@@ -804,6 +817,22 @@ function drawView(pid) {
   out += `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button>${can ? `<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
   return out;
 }
+function inscSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, g = goingRec(pid, S.me), st = g ? insSt(pid, S.me) : '', names = catNames(p), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas;
+  const pay = `<p class="note" style="margin:0">${ev.fee ? `Inscrição: <b>${esc(ev.fee)}</b>. ` : ''}Combine o pagamento com o organizador. Sua vaga é confirmada quando ele aprovar a inscrição.</p>${wa ? `<button type="button" class="btn wa" data-act="inscwa" data-id="${esc(pid)}">Falar com ${esc(first(org))} no WhatsApp</button>` : ''}`;
+  $('#sbox').innerHTML = `<div class="grab"></div><h2>Inscrição</h2><p class="sub">${esc(ev.name)}</p>` + (g
+    ? `<div class="mine" style="display:grid;gap:6px"><span>Situação: ${st === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : st === 'no' ? '<span class="pill no">Recusada</span>' : '<span class="pill wait">Aguardando aprovação</span>'}</span>${(g.cats || []).length ? `<span>Categoria: <b>${esc(g.cats.join(', '))}</b></span>` : ''}</div>
+      ${st === 'ok' ? '<p class="note" style="margin:0">Inscrição confirmada. Bom torneio! 🎾 Para cancelar, fale com o organizador.</p>' : st === 'no' ? '<p class="note" style="margin:0">O organizador recusou esta inscrição. Fale com ele se achar que foi engano.</p>' + (wa ? `<button type="button" class="btn wa" data-act="inscwa" data-id="${esc(pid)}">Falar com ${esc(first(org))} no WhatsApp</button>` : '') : pay}
+      ${st !== 'ok' ? `<button type="button" class="btn ghost" data-act="inscdel" data-id="${esc(pid)}">Cancelar meu pedido</button>` : ''}`
+    : `<form id="insf" class="form" style="padding:0" data-post="${esc(pid)}">${full ? '<p class="note" style="margin:0">As vagas confirmadas acabaram. Seu pedido entra na lista de espera.</p>' : ''}
+      ${names.length ? `<b>Em qual categoria você vai jogar?</b>${names.map(n => `<label class="ckl"><input type="checkbox" name="cat" value="${esc(n)}">${esc(n)}</label>`).join('')}` : ''}
+      ${pay}<div class="two"><button type="button" class="btn ghost" data-act="sclose2">Cancelar</button><button class="btn">Enviar inscrição</button></div><p class="msg"></p></form>`); }); }
+function aprSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p) return; const ord = {wait: 0, ok: 1, no: 2};
+  const l = goingOf(pid).filter(g => !isBlocked(g.user)).sort((a, b) => (ord[insSt(pid, a.user)] - ord[insSt(pid, b.user)]) || (a.created - b.created));
+  $('#sbox').innerHTML = `<div class="grab"></div><h2>Inscrições</h2><p class="sub">${esc(p.event.name)} · ${insCount(pid, 'ok')} aprovadas · ${insCount(pid, 'wait')} aguardando</p>
+  <p class="note" style="margin:0">Aprove depois de receber o pagamento. Quem você aprova entra sozinho na chave da categoria que escolheu (se ela ainda não foi sorteada).</p>
+  <div>${l.length ? l.map(g => { const s = insSt(pid, g.user), wa = waLink(prof(g.user).whats); return `<div class="insrow">${av(g.user, 44)}<div><button class="who" data-act="prof" data-uid="${esc(g.user)}"><b>${esc(nm(g.user))}</b><small>${esc([(g.cats || []).join(', ') || 'Sem categoria escolhida', 'pediu ' + ago(g.created)].join(' · '))}</small></button>
+    <div class="acts2">${s === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : s === 'no' ? '<span class="pill no">Recusada</span>' : '<span class="pill wait">Aguardando</span>'}</div>
+    <div class="acts2">${s !== 'ok' ? `<button class="btn sm" data-act="apr" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Aprovar (pago)</button>` : ''}${s === 'wait' ? `<button class="btn sm ghost" data-act="aprno" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Recusar</button>` : ''}${s !== 'wait' ? `<button class="btn sm ghost" data-act="aprundo" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Voltar para aguardando</button>` : ''}${wa && s === 'wait' ? `<button class="btn sm wa" data-act="aprwa" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Cobrar no WhatsApp</button>` : ''}</div></div></div>`; }).join('') : '<p class="note">Ninguém pediu inscrição ainda. Quem tocar em <b>Inscrever-se</b> no torneio aparece aqui.</p>'}</div>`; }); }
 function brCatSheet(pid, ren) { openS(() => { const p = S.posts.find(x => x.id === pid), c = ren ? brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0] : null;
   const have = new Set(brCats(pid).map(x => x.name.toLowerCase())), sug = ren ? [] : String((p && p.event.cats) || '').split(/[,;·]|\s+e\s+/).map(s => s.trim()).filter(s => s && s.length <= 40 && !have.has(s.toLowerCase()));
   $('#sbox').innerHTML = `<div class="grab"></div><h2>${ren ? 'Renomear categoria' : 'Nova categoria'}</h2><form id="brcf" class="form" style="padding:0" data-pid="${esc(pid)}"${ren && c ? ` data-cid="${esc(c.id)}"` : ''}>
@@ -878,7 +907,8 @@ function activity() {
     ...S.likes.filter(l => my.has(l.post) && l.user !== S.me).map(l => ({t: l.created, u: l.user, x: l.post.startsWith('m_') ? 'curtiu seu resultado.' : 'curtiu sua publicação.', id: l.post})),
     ...S.comments.filter(c => my.has(c.post) && c.author !== S.me).map(c => ({t: c.created, u: c.author, x: 'comentou: ' + c.text.slice(0, 80), id: c.post})),
     ...S.follows.filter(f => f.to === S.me).map(f => ({t: f.created, u: f.from, x: 'começou a seguir você.'})),
-    ...S.going.filter(g => my.has(g.post) && g.user !== S.me).map(g => ({t: g.created, u: g.user, x: 'vai jogar seu torneio.', id: g.post})),
+    ...S.going.filter(g => my.has(g.post) && g.user !== S.me).map(g => ({t: g.created, u: g.user, x: 'pediu inscrição no seu torneio.', id: g.post})),
+    ...S.brackets.flatMap(b => { const a = (b.apr || {})[S.me]; return a && a.by && a.by !== S.me ? [{t: a.at, u: a.by, x: a.s === 'ok' ? 'aprovou sua inscrição no torneio. 🎾' : 'recusou sua inscrição no torneio.', id: b.id}] : []; }),
     ...S.matches.filter(m => m.a === S.me && m.status !== 'pending').map(m => ({t: m.confirmedAt || m.created, u: m.b, x: m.status === 'ok' ? 'confirmou o placar do jogo de vocês.' : 'contestou o placar lançado.'})),
     ...S.bookings.filter(b => b.user === S.me && (b.players || []).length > 1).map(b => ({t: b.joinedAt || b.created, u: (b.players || []).find(x => x !== S.me), x: `entrou no seu jogo de ${dayWord(b.date).toLowerCase()} às ${b.time}.`}))
   ].filter(x => x.u && !isBlocked(x.u)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 80);
@@ -1201,7 +1231,7 @@ document.addEventListener('click', async e => {
     case 'brpick': { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0]; if (!c0) break; const cid = c0.id;
       if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (c.players.some(x => x.u === uid)) return false; c.players.push({n: nm(uid), u: uid}); })) { S.brq = ''; const f = $('#brf'); if (f) f.elements.q.value = ''; render(); } break; }
     case 'brgoing': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id;
-      await mutBr(id, cs => { const c = cs.find(x => x.id === cid); goingOf(id).map(g => g.user).filter(u => !c.players.some(x => x.u === u)).forEach(u => c.players.push({n: nm(u), u})); }, 'Inscritos adicionados'); break; }
+      await mutBr(id, cs => { const c = cs.find(x => x.id === cid); approvedFor(id, c).forEach(u => c.players.push({n: nm(u), u})); }, 'Aprovados colocados na chave'); break; }
     case 'brseed': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id, i = Number(t.dataset.i);
       await mutBr(id, cs => { const c = cs.find(x => x.id === cid), p0 = c.players[i]; if (!p0) return false;
         if (p0.seed) { const s = p0.seed; delete p0.seed; c.players.forEach(x => { if (x.seed > s) x.seed--; }); }
@@ -1239,7 +1269,17 @@ document.addEventListener('click', async e => {
     case 'mdel': try { await S.db.doc('matches/' + id).delete(); toast('Resultado apagado'); } catch (er) { toast(errMsg(er, 'Não foi possível apagar.')); } break;
     case 'like': if (need()) like(id); break;
     case 'save': if (need()) { await toggle('saves', id + '__' + S.me, saved(id), {post: id, user: S.me, created: Date.now()}); toast(saved(id) ? 'Removido dos salvos' : 'Salvo no seu perfil'); } break;
-    case 'going': if (need()) { const p = S.posts.find(x => x.id === id), on = isGoing(id); if (!on && p && p.event.vagas > 0 && goingOf(id).length >= p.event.vagas) toast('As vagas acabaram, mas você ficou na lista.'); toggle('going', id + '__' + S.me, on, {post: id, user: S.me, created: Date.now()}); } break;
+    case 'insc': if (need()) inscSheet(id); break;
+    case 'inscdel': try { await S.db.doc('going/' + key(id + '__' + S.me)).delete(); closeSheet($('#ssheet')); toast('Pedido de inscrição cancelado'); } catch (er) { toast(errMsg(er, 'Não foi possível cancelar.')); } break;
+    case 'inscwa': { const p = S.posts.find(x => x.id === id); if (p) openWa(`Oi! Pedi inscrição no ${p.event.name} pelo Altri Tennis${(goingRec(id, S.me) || {}).cats && goingRec(id, S.me).cats.length ? ' (' + goingRec(id, S.me).cats.join(', ') + ')' : ''}. Como faço o pagamento?`, prof(p.author).whats); break; }
+    case 'aprlist': aprSheet(id); break;
+    case 'aprwa': { const p = S.posts.find(x => x.id === id); if (p) openWa(`Oi, ${first(uid)}! Recebi seu pedido de inscrição no ${p.event.name}${p.event.fee ? ' (' + p.event.fee + ')' : ''}. Assim que o pagamento cair, eu aprovo no app.`, prof(uid).whats); break; }
+    case 'apr': { const g0 = goingRec(id, uid), names = (g0 && g0.cats) || []; let added = [];
+      await mutBr(id, (cs, apr) => { apr[uid] = {s: 'ok', at: Date.now(), by: S.me}; cs.forEach(c => { if (!c.draw && names.some(n => n.toLowerCase() === c.name.toLowerCase()) && !c.players.some(x => x.u === uid)) { c.players.push({n: nm(uid), u: uid}); added.push(c.name); } }); },
+        `${first(uid)} aprovado` + (added.length ? ' e colocado na chave' : '')); break; }
+    case 'aprno': await mutBr(id, (cs, apr) => { apr[uid] = {s: 'no', at: Date.now(), by: S.me}; dropFromOpen(cs, uid); }, 'Inscrição recusada'); break;
+    case 'aprundo': await mutBr(id, (cs, apr) => { delete apr[uid]; dropFromOpen(cs, uid); }, 'Voltou para aguardando'); break;
+    case 'going': if (need()) inscSheet(id); break;
     case 'follow': if (need()) toggle('follows', S.me + '__' + uid, isFol(uid), {from: S.me, to: uid, created: Date.now()}); break;
     case 'share': { if (id.startsWith('m_')) { const m = findItem(id); if (m) openWa(`🎾 ${nm(m.winner)} venceu ${nm(loserOf(m))} por ${scoreTxt(m, m.winner)}\nRanking no Altri Tennis: ${APP_URL}`); } else { const p = S.posts.find(x => x.id === id); if (p) sharePost(p); } break; }
     case 'cmt': S.cpost = id; renderC(); showSheet('csheet'); break;
@@ -1304,8 +1344,12 @@ document.addEventListener('submit', async e => {
       busy(true); const imgs = []; if (S.tPoster) { msg('Enviando o cartaz…'); imgs.push(await upload(S.tPoster, 1600)); }
       const event = {name: v('name'), date: v('date'), end: v('end'), time: v('time'), city: v('city'), place: v('place'), cats: v('cats'), fee: v('fee'), prize: v('prize'), link, vagas: Number(v('vagas')) || 0};
       await S.db.collection('posts').add({author: S.me, kind: 'torneio', imgs, caption: v('caption'), event, created: Date.now()}); closeSheet($('#tsheet')); S.tTab = 'next'; tab('torneios'); toast('Torneio publicado!'); }
+    else if (f.id === 'insf') { const pid = f.dataset.post, cats = [...f.querySelectorAll('input[name=cat]:checked')].map(x => x.value);
+      if (f.querySelector('input[name=cat]') && !cats.length) return msg('Escolha pelo menos uma categoria.');
+      busy(true); await S.db.doc('going/' + key(pid + '__' + S.me)).set({post: pid, user: S.me, cats, created: Date.now()}); toast('Pedido enviado! Aguarde a aprovação do organizador.'); }
     else if (f.id === 'brf') { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0], name = v('q').replace(/\s+/g, ' '); if (!c0 || !name) return; const cid = c0.id;
-      const u = [S.me, ...people()].find(x => nm(x).toLowerCase() === name.toLowerCase());
+      const u0 = [S.me, ...people()].find(x => nm(x).toLowerCase() === name.toLowerCase()), u = u0 && insSt(pid, u0) === 'ok' && goingRec(pid, u0) ? u0 : null;
+      if (u0 && !u) { toast(goingRec(pid, u0) ? `${first(u0)} ainda não foi aprovado. Aprove em 📋 Inscrições.` : `${first(u0)} tem conta no app: peça para tocar em Inscrever-se no torneio.`); return; }
       if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (c.players.length >= 128) { toast('Limite de 128 inscritos por categoria.'); return false; } if (c.players.some(x => (u && x.u === u) || x.n.toLowerCase() === name.toLowerCase())) { toast('Esse nome já está inscrito.'); return false; } c.players.push(u ? {n: nm(u), u} : {n: name}); })) { S.brq = ''; f.elements.q.value = ''; render(); const g = $('#brf'); if (g) g.elements.q.focus(); } }
     else if (f.id === 'brcf') { const name = v('name'), pid = f.dataset.pid, cid = f.dataset.cid; if (!name) return msg('Dê um nome para a categoria.');
       if (brCats(pid).some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== cid)) return msg('Já existe uma categoria com esse nome.');
@@ -1404,7 +1448,7 @@ function seedBrackets() { const pl = (n, u, seed) => Object.assign({n}, u ? {u} 
   c3.res = {'0_1': {a: 5, b: 3, s1: [4, 3], s2: [6, 6], w: 1, wo: false}, '0_2': {a: 2, b: 6, s1: [6, 6], s2: [2, 4], w: 0, wo: false}, '0_3': {a: 4, b: 1, s1: [6, 3], s2: [7, 6], w: 1, wo: false}, '1_0': {a: 0, b: 3, s1: [6, 6], s2: [3, 4], w: 0, wo: false}};
   c3.when = {'1_1': 'Sáb 14h · Quadra Central', '2_0': 'Dom 10h · Quadra Central'};
   const c4 = {id: 'c4', name: '4ª classe', players: [pl('Você', 'me'), pl('Mariana Costa', 'mari'), pl('Fernanda Dias', 'fe'), pl('André Souza'), pl('Ricardo Gomes')], draw: null, res: {}, when: {}};
-  MOCK.data.brackets = {t1: {post: 't1', owner: 'diego', cats: [c3, c4], updated: Date.now()}}; }
+  MOCK.data.brackets = {t1: {post: 't1', owner: 'diego', cats: [c3, c4], apr: {rafa: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}, bruno: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}, ju: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}}, updated: Date.now()}}; }
 function seedDemo() {
   const D = MOCK.data = {}, now = Date.now(), day = n => dayKey(now + n * 864e5), y = (c, id, d) => ((D[c] = D[c] || {})[id] = d);
   const P = [['me', 'Você', '4ª classe', 'Residencial Bosque Azul', 'Destro'], ['rafa', 'Rafael Lima', '3ª classe', 'Residencial Bosque Azul', 'Destro'], ['mari', 'Mariana Costa', '4ª classe', 'Condomínio Vila Verde', 'Canhoto'],
@@ -1428,7 +1472,7 @@ function seedDemo() {
   y('posts', 't2', {author: 'diego', kind: 'torneio', imgs: [], caption: 'Torneio interno de duplas entre os moradores. Inscrições com a portaria ou pelo link.', created: now - 864e5,
     event: {name: 'Duplas do Bosque Azul', date: day(26), end: day(27), time: '09:00', city: 'São José do Rio Preto', place: 'Residencial Bosque Azul', cats: 'Duplas masculinas, femininas e mistas', fee: 'R$ 60 por dupla', prize: 'Medalhas', link: '', vagas: 0}});
   y('posts', 't0', {author: 'diego', kind: 'torneio', imgs: [], caption: 'Obrigado a todos! Campeões: Diego (2ª) e Juliana (3ª).', created: now - 40 * 864e5, event: {name: 'Copa Primavera', date: day(-35), end: day(-34), city: 'Mirassol', place: 'Clube Recanto das Águas', cats: '2ª a 5ª classe'}});
-  for (const [u, p] of [['rafa', 't1'], ['bruno', 't1'], ['ju', 't1'], ['fe', 't2'], ['mari', 't2']]) y('going', p + '__' + u, {post: p, user: u, created: now - 3600e3});
+  for (const [u, p, c] of [['rafa', 't1', '3ª classe'], ['bruno', 't1', '3ª classe'], ['ju', 't1', '3ª classe'], ['thiago', 't1', '4ª classe'], ['carla', 't1', '4ª classe'], ['fe', 't2', ''], ['mari', 't2', '']]) y('going', p + '__' + u, {post: p, user: u, cats: c ? [c] : [], created: now - 3600e3 * (u.length)});
   y('seeking', 't2__fe', {post: 't2', user: 'fe', note: 'Procuro parceira para duplas femininas (4ª classe)', created: now});
   for (const [u, p] of [['rafa', 'm_mt13'], ['bruno', 'm_mt13'], ['me', 't1'], ['mari', 'm_mt11'], ['fe', 'm_mt7']]) y('likes', p + '__' + u, {post: p, user: u, created: now - 7200e3});
   y('comments', 'c1', {post: 'm_mt13', author: 'ju', text: 'Que jogo! Tie-break no detalhe 👏', created: now - 3 * 3600e3}); y('comments', 'c2', {post: 't1', author: 'rafa', text: 'Inscrito na 3ª classe!', created: now - 20 * 3600e3});
