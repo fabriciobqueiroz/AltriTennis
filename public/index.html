@@ -513,7 +513,7 @@ const waLink = n => { const d = String(n || '').replace(/\D/g, ''); return d.len
 const linkAttrs = u => `href="${esc(u)}" target="_blank" rel="noopener"`;
 const fixUrl = u => { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /\./.test(x.hostname) ? x.href : null; } catch (e) { return null; } };
 function openWa(text, phone) { const u = (phone ? waLink(phone) : 'https://wa.me/') + '?text=' + encodeURIComponent(text); if (NATIVE) { location.href = u; return; } const w = window.open(u, '_blank'); if (!w) location.href = u; }
-const DBERR = c => ({'permission-denied': 'O Firebase recusou: confira se as regras do Firestore foram publicadas.', 'already-exists': 'Alguém marcou esse horário agora há pouco.', 'unavailable': 'Sem conexão. Confira a internet.', 'img-decode': 'Este celular não conseguiu ler essa imagem. Tente outra.', 'resource-exhausted': 'A cota gratuita do Firebase acabou por hoje.', 'unauthenticated': 'Sua sessão expirou. Saia e entre de novo.'})[String(c || '').replace('firestore/', '')];
+const DBERR = c => ({'permission-denied': 'O Firebase recusou. Publique as regras novas do Firestore (aba Regras) e tente de novo.', 'already-exists': 'Alguém marcou esse horário agora há pouco.', 'unavailable': 'Sem conexão. Confira a internet.', 'img-decode': 'Este celular não conseguiu ler essa imagem. Tente outra.', 'resource-exhausted': 'A cota gratuita do Firebase acabou por hoje.', 'unauthenticated': 'Sua sessão expirou. Saia e entre de novo.'})[String(c || '').replace('firestore/', '')];
 const errMsg = (e, d) => (e && DBERR(e.code)) || d;
 
 /* ---------- ranking: pontos por jogo ----------
@@ -1359,8 +1359,8 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('submit', async e => {
   const f = e.target; e.preventDefault();
-  const msg = t => { const m = f.querySelector('.msg'); if (m) m.textContent = t; else toast(t); };
-  const btn = f.querySelector('button:not([type=button])'), busy = on => { if (btn) btn.disabled = on; };
+  const live = () => (f.id && document.getElementById(f.id)) || f, msg = t => { const m = live().querySelector('.msg'); if (m) m.textContent = t; toast(t); };
+  const busy = on => { const bt = live().querySelector('button:not([type=button])'); if (bt) bt.disabled = on; };
   const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
   if (f.id === 'lf') { const [em, pw] = lfVals(); FB.signInWithEmailAndPassword(FB.auth, em, pw).catch(lmsg); return; }
   if (f.id === 'sf' || f.id === 'cqf' || f.id === 'adsf' || !need()) return;
