@@ -1422,7 +1422,7 @@ document.addEventListener('submit', async e => {
       if (old) await S.db.doc('courts/' + old.id).set(d); else { const r = await S.db.collection('courts').add(d); closeSheet($('#qsheet')); go({t: 'court', id: r.id}); toast('Quadra cadastrada! Agora a turma pode marcar horário.'); return; }
       closeSheet($('#qsheet')); toast('Quadra atualizada'); }
     else if (f.id === 'bform') { const {court, date, time} = f.dataset;
-      if (S.bookings.filter(b => b.court === court && b.user === S.me && upcoming(b)).length >= 2) return msg('Você já tem 2 horários marcados nesta quadra. Cancele um para marcar outro.');
+      const cq = courtOf(court) || {}; if (!S.canEdit && cq.owner !== S.me && S.bookings.filter(b => b.court === court && b.user === S.me && b.date === date && upcoming(b)).length >= 2) return msg('Você já tem 2 horários marcados nesta quadra neste dia. Escolha outro dia ou cancele um deles.');
       const nd = Number(v('need')) || 2, withU = (S.bkWith || []).slice(0, nd - 1), open = f.elements.open.checked && withU.length < nd - 1;
       if (v('wq') && !withU.length) return msg('Toque no nome do jogador na lista para escolher (ou apague o que digitou).');
       busy(true); await S.db.doc('bookings/' + bkId(court, date, time)).create({court, date, time, user: S.me, players: [S.me, ...withU], invited: withU, need: nd, open, note: v('note'), created: Date.now()});
