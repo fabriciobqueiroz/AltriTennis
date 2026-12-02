@@ -58,6 +58,9 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(84px + env(safe-area-inset-b
 .car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .car::-webkit-scrollbar,.stories::-webkit-scrollbar{display:none}
 .car img{flex:none;width:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:start;display:block}
+.car.fold img{object-fit:contain;background:#0b2a31}
+.sbox label.fpick,.fpick{display:flex;font-size:14px;align-items:center;gap:12px;position:relative;border:1.5px dashed var(--acc);border-radius:14px;padding:10px}.fpick input{position:absolute;inset:0;opacity:0;cursor:pointer}.fpick b{display:block;color:var(--acc)}.fpick small{color:var(--soft);display:block;line-height:1.3}.fthumbs{display:flex;gap:4px;flex:none}.fthumbs img,.fthumbs span{width:52px;height:65px;border-radius:8px;object-fit:cover;flex:none;background:var(--tint);display:grid;place-items:center;font-size:24px}
+.icats{display:grid;gap:8px}.icat{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.icat.on{border-color:var(--acc);background:var(--tint)}.form .icat>label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}.form .icat>label input{width:22px;min-height:22px;flex:none;margin:0}.icat .dupc{display:grid;gap:6px;margin-top:8px}.icat .dupc[hidden]{display:none}
 .cnt{position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
 .dots{display:flex;justify-content:center;gap:4px;padding-top:8px;height:14px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
@@ -340,7 +343,7 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 
 <div class="sheet" id="tsheet" hidden><form class="sbox" id="tform">
   <div class="grab"></div><h2 id="ttitle">Divulgar torneio</h2>
-  <label class="avup"><span class="qimg" id="tposter" style="width:56px;height:56px;font-size:24px">🏆</span><span class="t" id="tpostertxt">Cartaz do torneio (opcional)</span><input type="file" accept="image/*" id="tfile"></label>
+  <label class="fpick"><span class="fthumbs" id="tposter"><span>🖼️</span></span><span><b id="tpostertxt">Folder do torneio</b><small id="tpostersub">A arte de divulgação aparece inteira no post. Até 3 imagens (ex.: frente e verso). Sem folder, o app monta um cartaz.</small></span><input type="file" accept="image/*" id="tfile" multiple></label>
   <input type="text" name="name" placeholder="Nome do torneio" maxlength="80" required>
   <div class="two"><label class="l">Começa<input type="date" name="date" required></label><label class="l">Termina<input type="date" name="end"></label></div>
   <label class="l">Vagas<input type="number" name="vagas" min="0" inputmode="numeric" placeholder="Sem limite"></label>
@@ -386,6 +389,7 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 
 <div class="pdfv" id="pdfv" hidden><header><b id="pdft">Regulamento</b><a id="pdfdl" hidden>Baixar</a><button class="ib" style="color:#fff" data-act="pdfclose" aria-label="Fechar">✕</button></header><div class="pages" id="pdfpages"></div></div>
 <input type="file" accept="application/pdf,.pdf" id="rpdf" hidden>
+<input type="file" accept="image/*" id="ffile" multiple hidden>
 <div class="frv" id="frv" hidden><img id="frvimg" alt="Foto com moldura do torneio"><p>Toque e segure na imagem para salvar ou compartilhar.</p><button class="btn" data-act="frclose">Fechar</button></div>
 <div class="sheet" id="ssheet" hidden><div class="sbox" id="sbox"></div></div>
 <div class="sheet" id="csheet" hidden><div class="sbox">
@@ -656,7 +660,7 @@ function media(p) {
       + `<div class="media" data-dbl="${esc(p.id)}"><div class="car" data-id="${esc(p.id)}">${imgs.map(i => `<img ${src(i)} alt="" loading="lazy" draggable="false">`).join('')}</div>${imgs.length > 1 ? `<span class="cnt">1/${imgs.length}</span><button class="cbtn l" data-act="cprev" aria-label="Anterior">‹</button><button class="cbtn r" data-act="cnext" aria-label="Próxima">›</button>` : ''}${b}</div>`
       + `<div class="frb"><div class="frl">${sp.length ? `<span class="lb">Patrocínio</span>${sp.map((s, i) => `<button class="lg" style="border:0;padding:0" data-act="splink" data-id="${esc(T.id)}" data-i="${i}">${spLogo(s)}</button>`).join('')}` : '<span class="lb">Altri Tennis</span>'}</div><button class="sh" data-act="frshare" data-id="${esc(p.id)}">⤴ Compartilhar</button></div></div>
     ${imgs.length > 1 ? `<div class="dots">${imgs.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`; }
-  if (imgs.length) return `<div class="media" data-dbl="${esc(p.id)}"><div class="car" data-id="${esc(p.id)}">${imgs.map(i => `<img ${src(i)} alt="" loading="lazy" draggable="false">`).join('')}</div>
+  if (imgs.length) return `<div class="media" data-dbl="${esc(p.id)}"><div class="car${ev ? ' fold' : ''}" data-id="${esc(p.id)}">${imgs.map(i => `<img ${src(i)} alt="" loading="lazy" draggable="false">`).join('')}</div>
     ${imgs.length > 1 ? `<span class="cnt">1/${imgs.length}</span><button class="cbtn l" data-act="cprev" aria-label="Anterior">‹</button><button class="cbtn r" data-act="cnext" aria-label="Próxima">›</button>` : ''}${b}</div>
     ${imgs.length > 1 ? `<div class="dots">${imgs.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`;
   if (ev) { const x = pdate(ev.date), y = ev.end && ev.end !== ev.date ? pdate(ev.end) : null;
@@ -692,7 +696,7 @@ function postCard(p) {
     <button class="ib" data-act="menu" data-id="${esc(p.id)}" aria-label="Opções">${I.dots}</button></header>
   ${S.menu === p.id ? `<div class="menu">${p.author === S.me ? `<button data-act="editcap" data-id="${esc(p.id)}">Editar legenda</button>${ev ? `<button data-act="editlink" data-id="${esc(p.id)}">${p.event.link ? 'Editar link de inscrição' : 'Adicionar link de inscrição'}</button>` : ''}` : `<button data-act="report" data-id="${esc(p.id)}">Denunciar</button><button data-act="block" data-uid="${esc(p.author)}">Bloquear ${esc(first(p.author))}</button>`}${canDel ? `<button class="danger" data-act="del" data-id="${esc(p.id)}">Excluir</button>` : ''}<button data-act="menu" data-id="">Cancelar</button></div>` : ''}
   ${media(p)}
-  ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + rulesBar(p) + brBar(p) + albumBar(p) + spBar(p) : ''}
+  ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + folderBar(p) + rulesBar(p) + brBar(p) + albumBar(p) + spBar(p) : ''}
   ${actsRow(p.id)}
   ${S.editCap === p.id ? `<form class="capf form" data-post="${esc(p.id)}"><textarea name="caption" maxlength="1500">${esc(p.caption || '')}</textarea><div class="two"><button type="button" class="btn ghost sm" data-act="editcap" data-id="${esc(p.id)}">Cancelar</button><button class="btn sm">Salvar legenda</button></div></form>`
     : p.caption ? `<p class="line" style="white-space:pre-line"><button class="lnk" data-act="prof" data-uid="${esc(p.author)}">${esc(nm(p.author))}</button> ${esc(p.caption)}</p>` : ''}
@@ -827,6 +831,9 @@ async function openPdf(r, title) {
       c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px'; box.append(c); await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; }
   } catch (e) { if (!alive()) return; box.innerHTML = `<p class="pmsg">Não foi possível mostrar o PDF aqui.${dl.href && !NATIVE ? ' Toque em <b>Baixar</b>, no topo, para abrir no leitor do celular.' : ' Tente de novo com uma internet melhor.'}</p>`; if (dl.href && !NATIVE) dl.hidden = false; }
 }
+function folderBar(p) { if (p.author !== S.me) return ''; const n = imgsOf(p).length;
+  return n ? `<div class="seekb" style="gap:8px">🖼️ <span style="flex:1"><b>Folder</b> · ${n === 1 ? '1 imagem' : n + ' imagens'}</span><button class="btn sm ghost" data-act="fadd" data-id="${esc(p.id)}">Trocar</button><button class="btn sm ghost" data-act="frm0" data-id="${esc(p.id)}">${S.fRm === p.id ? 'Tirar mesmo?' : 'Tirar'}</button></div>`
+    : `<button class="seekb" data-act="fadd" data-id="${esc(p.id)}">🖼️ <span><b>Colocar o folder do torneio</b> · fica no lugar do cartaz automático</span><span class="ar">+</span></button>`; }
 function rulesBar(p) { const r = p.event.rules, own = p.author === S.me || S.canEdit;
   if (r && (r.ids || []).length) return `<button class="seekb" data-act="rpdfopen" data-id="${esc(p.id)}">📄 <span><b>Regulamento</b> · PDF${r.size ? ' · ' + kb(r.size) : ''}</span><span class="ar">›</span></button>${p.author === S.me ? `<button class="seekb" style="border-top:0;padding-top:0;font-size:13px;color:var(--soft)" data-act="rpdfadd" data-id="${esc(p.id)}">Trocar o PDF do regulamento</button>` : ''}`;
   return p.author === S.me ? `<button class="seekb" data-act="rpdfadd" data-id="${esc(p.id)}">📄 <span><b>Adicionar regulamento em PDF</b></span><span class="ar">+</span></button>` : ''; }
@@ -1006,19 +1013,21 @@ function drawView(pid, pubDoc) {
   return out;
 }
 function renderDup() {
-  const f = $('#insf'), box = $('#dupbox'); if (!f || !box) return; const cat = S.insCat || '', dup = isDup(cat); box.hidden = !dup; if (!dup) return;
-  const sel = $('#dupsel'), inp = f.elements.dq, ol = $('#duplist');
-  sel.innerHTML = S.dupWith ? `<div class="wchips"><span class="wchip">${av(S.dupWith, 26)}${esc(nm(S.dupWith))}<button type="button" data-act="duprm" aria-label="Tirar">✕</button></span></div>` : '';
-  inp.hidden = !!S.dupWith; const q = S.dupWith ? '' : inp.value.trim();
-  if (!q) { ol.hidden = true; ol.innerHTML = ''; loadImgs(sel); return; }
-  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = norm(q);
-  const l = people().filter(u => u !== S.me && (norm(nm(u)).split(/\s+/).some(w => w.startsWith(nq)) || (nq.length > 2 && norm(nm(u)).includes(nq)))).sort((a, b) => (isFol(b) - isFol(a)) || nm(a).localeCompare(nm(b), 'pt-BR')).slice(0, 8);
-  const hl = n => { const i = norm(n).indexOf(nq); return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + nq.length)) + '</mark>' + esc(n.slice(i + nq.length)); };
-  ol.hidden = false; ol.innerHTML = l.length ? l.map(u => `<button type="button" class="row" data-act="dupadd" data-uid="${esc(u)}">${av(u, 36)}<span class="who"><b>${hl(nm(u))}</b><small>${esc(sub2(u) || 'Jogador do app')}</small></span></button>`).join('') : '<p class="note" style="margin:8px">Ninguém com esse nome no app. Seu parceiro precisa criar a conta primeiro.</p>';
-  loadImgs(sel); loadImgs(ol);
+  const f = $('#insf'); if (!f) return; const on = new Set([...f.querySelectorAll('input[name=ic]:checked')].map(x => x.value)); S.insCats = [...on];
+  f.querySelectorAll('.icat').forEach(box => { const cat = box.dataset.cat; box.classList.toggle('on', on.has(cat)); const dc = box.querySelector('.dupc'); if (!dc) return; dc.hidden = !on.has(cat); if (dc.hidden) return;
+    const w = S.dupWith[cat], sel = dc.querySelector('.dsel'), inp = dc.querySelector('.dq'), ol = dc.querySelector('.olist');
+    sel.innerHTML = w ? `<div class="wchips"><span class="wchip">${av(w, 26)}${esc(nm(w))}<button type="button" data-act="duprm" data-f="${esc(cat)}" aria-label="Tirar">✕</button></span></div>` : '';
+    inp.hidden = !!w; const q = w ? '' : inp.value.trim();
+    if (!q) { ol.hidden = true; ol.innerHTML = ''; loadImgs(sel); return; }
+    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = norm(q);
+    const l = people().filter(u => u !== S.me && (norm(nm(u)).split(/\s+/).some(x => x.startsWith(nq)) || (nq.length > 2 && norm(nm(u)).includes(nq)))).sort((a, b) => (isFol(b) - isFol(a)) || nm(a).localeCompare(nm(b), 'pt-BR')).slice(0, 8);
+    const hl = n => { const i = norm(n).indexOf(nq); return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + nq.length)) + '</mark>' + esc(n.slice(i + nq.length)); };
+    ol.hidden = false; ol.innerHTML = l.length ? l.map(u => `<button type="button" class="row" data-act="dupadd" data-uid="${esc(u)}" data-f="${esc(cat)}">${av(u, 36)}<span class="who"><b>${hl(nm(u))}</b><small>${esc(sub2(u) || 'Jogador do app')}</small></span></button>`).join('') : '<p class="note" style="margin:8px">Ninguém com esse nome no app. Seu parceiro precisa criar a conta primeiro.</p>';
+    loadImgs(sel); loadImgs(ol); });
+  const bt = f.querySelector('.isend'), n = on.size; if (bt) bt.textContent = n > 1 ? `Enviar ${n} inscrições` : 'Enviar inscrição';
 }
 const stPill = s => s === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : s === 'no' ? '<span class="pill no">Recusada</span>' : s === 'partner' ? '<span class="pill wait">Aguardando parceiro</span>' : '<span class="pill wait">Aguardando aprovação</span>';
-function inscSheet(pid) { S.dupWith = null; S.insCat = ''; openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, mine = myEntries(pid), inv = dupInvites().filter(x => x.pid === pid), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas, past = dLeft(evEnd(ev)) < 0;
+function inscSheet(pid) { S.dupWith = {}; S.insCats = []; openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, mine = myEntries(pid), inv = dupInvites().filter(x => x.pid === pid), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas, past = dLeft(evEnd(ev)) < 0;
   const names = catNames(p).filter(n => !mine.some(e => sameCat(e.cat, n) && e.pst !== 'no'));
   const pay = `<p class="note" style="margin:0">${ev.fee ? `Inscrição: <b>${esc(ev.fee)}</b>. ` : ''}Combine o pagamento com o organizador. A vaga é confirmada quando ele aprovar.</p>${wa ? `<button type="button" class="btn wa" data-act="inscwa" data-id="${esc(pid)}">Falar com ${esc(first(org))} no WhatsApp</button>` : ''}`;
   $('#sbox').innerHTML = `<div class="grab"></div><h2>Inscrição</h2><p class="sub">${esc(ev.name)}</p>
@@ -1026,9 +1035,9 @@ function inscSheet(pid) { S.dupWith = null; S.insCat = ''; openS(() => { const p
   ${mine.filter(e => !(e.st === 'partner' && e.pst === 'wait' && e.users[1] === S.me)).length ? `<div><b>Suas inscrições</b>${mine.filter(e => !(e.st === 'partner' && e.pst === 'wait' && e.users[1] === S.me)).map(e => `<div class="entry">${entAv(e, 36)}<span class="who"><b>${esc(e.cat || 'Inscrição')}</b><small>${esc(e.dup ? e.users.map(u => u === S.me ? 'Você' : nm(u)).join(' + ') : 'Simples')}</small><span style="display:block;margin-top:4px">${e.pst === 'no' ? '<span class="pill no">Parceiro recusou</span>' : e.st === 'partner' ? `<span class="pill wait">Esperando ${esc(first(e.users[1]))} confirmar</span>` : stPill(e.st)}</span></span>${e.st !== 'ok' ? `<button class="ib" data-act="insccat" data-id="${esc(pid)}" data-f="${esc(e.cat)}" aria-label="Cancelar">✕</button>` : ''}</div>`).join('')}</div>` : ''}
   ${mine.some(e => e.st === 'partner' && e.users[0] === S.me && e.pst === 'wait') ? mine.filter(e => e.st === 'partner' && e.users[0] === S.me && e.pst === 'wait').map(e => `<button class="btn wa" data-act="dupwa" data-id="${esc(pid)}" data-uid="${esc(e.users[1])}" data-f="${esc(e.cat)}">Avisar ${esc(first(e.users[1]))} no WhatsApp</button>`).join('') : ''}
   ${past || !names.length ? (mine.length ? pay : '<p class="note">Inscrições encerradas.</p>') : `<form id="insf" class="form" style="padding:0" data-post="${esc(pid)}"><b>${mine.length ? 'Nova inscrição' : 'Em qual categoria você vai jogar?'}</b>${full ? '<p class="note" style="margin:0">As vagas confirmadas acabaram. Seu pedido entra na lista de espera.</p>' : ''}
-      <select name="icat" aria-label="Categoria"><option value="">Escolha a categoria</option>${names.map(n => `<option${sameCat(n, S.insCat) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      <div id="dupbox" hidden><label class="l" for="dupq">Seu parceiro de dupla</label><div id="dupsel"></div><input type="search" id="dupq" name="dq" autocomplete="off" maxlength="40" placeholder="Digite o nome do parceiro"><div class="olist" id="duplist" hidden></div><small style="color:var(--soft)">Ele recebe o pedido no app e precisa confirmar. Depois disso a inscrição da dupla vai para o organizador.</small></div>
-      ${pay}<div class="two"><button type="button" class="btn ghost" data-act="sclose2">Fechar</button><button class="btn">Enviar inscrição</button></div><p class="msg"></p></form>`}`; renderDup(); }); }
+      <small style="color:var(--soft);margin-top:-4px">Pode marcar mais de uma categoria (ex.: simples e duplas).</small><div class="icats">${names.map(n => `<div class="icat" data-cat="${esc(n)}"><label><input type="checkbox" name="ic" value="${esc(n)}"${(S.insCats || []).some(x => sameCat(x, n)) ? ' checked' : ''}>${esc(n)}</label>${isDup(n) ? `<div class="dupc" hidden><small style="color:var(--soft)">Seu parceiro de dupla nesta categoria</small><div class="dsel"></div><input type="search" class="dq" name="dq" data-f="${esc(n)}" autocomplete="off" maxlength="40" placeholder="Digite o nome do parceiro"><div class="olist" hidden></div></div>` : ''}</div>`).join('')}</div>
+      ${names.some(isDup) ? '<small style="color:var(--soft)">Nas duplas, o parceiro recebe o pedido no app e precisa confirmar. Depois disso a inscrição da dupla vai para o organizador.</small>' : ''}
+      ${pay}<div class="two"><button type="button" class="btn ghost" data-act="sclose2">Fechar</button><button class="btn isend">Enviar inscrição</button></div><p class="msg"></p></form>`}`; renderDup(); }); }
 function aprSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p) return; const ord = {wait: 0, ok: 1, no: 2, partner: 3}, all = entriesOf(pid).sort((a, b) => (ord[a.st] - ord[b.st]) || String(a.cat).localeCompare(String(b.cat)) || (a.created - b.created));
   const row = e => { const s = e.st, wa = waLink(prof(e.users[0]).whats); return `<div class="insrow">${entAv(e, 40)}<div><b>${esc(e.dup ? e.users.map(nm).join(' / ') : nm(e.users[0]))}</b><small style="display:block;color:var(--soft)">${esc([e.cat || 'Sem categoria escolhida', 'pediu ' + ago(e.created)].join(' · '))}</small>
     <div class="acts2">${s === 'partner' ? `<span class="pill wait">${e.pst === 'no' ? 'Parceiro recusou' : 'Esperando o parceiro confirmar'}</span>` : stPill(s)}</div>
@@ -1306,7 +1315,7 @@ function renderOpp() {
   const l = people().filter(u => !q || nm(u).toLowerCase().includes(q)).sort((a, b) => (isFol(b) - isFol(a)) || nm(a).localeCompare(nm(b), 'pt-BR')).slice(0, 30);
   ol.hidden = false; ol.innerHTML = l.length ? l.map(u => `<button type="button" class="row" data-act="oppset" data-uid="${esc(u)}">${av(u, 34)}<span class="who"><b>${esc(nm(u))}</b><small>${esc(sub2(u))}</small></span></button>`).join('') : '<p class="note" style="margin:8px">Ninguém com esse nome. O adversário precisa ter conta no app.</p>'; loadImgs(ol);
 }
-function openTorneio() { if (!need() || !canEv()) return; $('#tform').reset(); S.tPoster = null; $('#tposter').outerHTML = '<span class="qimg" id="tposter" style="width:56px;height:56px;font-size:24px">🏆</span>'; $('#tpostertxt').textContent = 'Cartaz do torneio (opcional)'; S.tPdf = null; $('#tpdftxt').textContent = 'Regulamento em PDF (opcional)'; $('#tpdfsub').textContent = 'Toque para escolher o arquivo (até 8 MB)'; showSheet('tsheet'); }
+function openTorneio() { if (!need() || !canEv()) return; $('#tform').reset(); S.tPoster = []; $('#tposter').innerHTML = '<span>🖼️</span>'; $('#tpostertxt').textContent = 'Folder do torneio'; S.tPdf = null; $('#tpdftxt').textContent = 'Regulamento em PDF (opcional)'; $('#tpdfsub').textContent = 'Toque para escolher o arquivo (até 8 MB)'; showSheet('tsheet'); }
 function openCourt(c) { if (!need()) return; const f = $('#qform'); f.reset(); S.qEdit = c ? c.id : null; S.qCover = null; $('#qtitle').textContent = c ? 'Editar quadra' : 'Cadastrar quadra';
   if (c) for (const k of ['name', 'condo', 'city', 'surface', 'address', 'open', 'close', 'rules', 'whats']) if (f.elements[k] && c[k] !== undefined) f.elements[k].value = c[k];
   if (c) { f.elements.slot.value = String(c.slot || 60); f.elements.lights.value = c.lights ? '1' : ''; } else { f.elements.city.value = prof(S.me).city || ''; f.elements.condo.value = prof(S.me).condo || ''; }
@@ -1532,6 +1541,8 @@ document.addEventListener('click', async e => {
     case 'insc': if (need()) inscSheet(id); break;
     case 'rpdfopen': { const p = S.posts.find(x => x.id === id); if (p) openPdf(p.event.rules, 'Regulamento · ' + p.event.name); break; }
     case 'rpdfadd': S.rpdfPost = id; $('#rpdf').click(); break;
+    case 'fadd': S.fPost = id; $('#ffile').click(); break;
+    case 'frm0': { const p = S.posts.find(x => x.id === id); if (!p || p.author !== S.me) break; if (S.fRm !== id) { S.fRm = id; render(); toast('Toque de novo para tirar o folder'); break; } S.fRm = null; const old = imgsOf(p); await S.db.doc('posts/' + id).update({imgs: []}); for (const im of old) if (String(im).startsWith('fs:')) { try { await S.db.doc('images/' + im.slice(3)).delete(); } catch (er) {} } toast('Folder retirado'); break; }
     case 'pdfclose': PDFTOK++; $('#pdfv').hidden = true; $('#pdfpages').innerHTML = ''; break;
     case 'bconf': case 'bdecl': { const b = S.bookings.find(x => x.id === id); if (!b) break; const conf = Object.assign({}, b.conf || {}, {[S.me]: {s: a === 'bconf' ? 'ok' : 'no', at: Date.now()}});
       try { await S.db.doc('bookings/' + id).update(a === 'bconf' ? {conf} : {conf, players: (b.players || []).filter(x => x !== S.me)}); toast(a === 'bconf' ? 'Jogo confirmado! Bom jogo 🎾' : `Avisamos ${first(b.user)} que você não vai.`); if (a === 'bdecl') closeSheet($('#ssheet')); }
@@ -1548,8 +1559,8 @@ document.addEventListener('click', async e => {
         if (a === 'apr') { apr[e0.k] = {s: 'ok', at: Date.now(), by: S.me}; cs.forEach(c => { if (!c.draw && e0.cat && sameCat(c.name, e0.cat) && !inPlayers(c, e0)) { c.players.push(entPlayer(e0)); added++; } }); }
         else { if (a === 'aprno') apr[e0.k] = {s: 'no', at: Date.now(), by: S.me}; else delete apr[e0.k]; dropFromOpen(cs, e0); } },
         a === 'apr' ? `${e0.dup ? 'Dupla aprovada' : first(e0.users[0]) + ' aprovado'}${added ? ' e colocada na chave' : ''}` : a === 'aprno' ? 'Inscrição recusada' : 'Voltou para aguardando'); break; }
-    case 'dupadd': S.dupWith = uid; { const f = $('#insf'); if (f) f.elements.dq.value = ''; } renderDup(); break;
-    case 'duprm': S.dupWith = null; renderDup(); { const f = $('#insf'); if (f) f.elements.dq.focus(); } break;
+    case 'dupadd': { const c = t.dataset.f; S.dupWith[c] = uid; const i = document.querySelector(`#insf .dq[data-f="${CSS.escape(c)}"]`); if (i) i.value = ''; renderDup(); break; }
+    case 'duprm': { const c = t.dataset.f; delete S.dupWith[c]; renderDup(); const i = document.querySelector(`#insf .dq[data-f="${CSS.escape(c)}"]`); if (i) i.focus(); break; }
     case 'dupok': case 'dupno': { const c = t.dataset.f, g = goingRec(id, S.me) || {}, now = Date.now(), cats = (g.cats || []).filter(x => !sameCat(x, c)), pairs = Object.assign({}, g.pairs || {}), dec = Object.assign({}, g.dec || {}), at = Object.assign({}, g.at || {});
       if (a === 'dupok') { cats.push(c); pairs[c] = uid; delete dec[c]; } else { dec[c] = uid; delete pairs[c]; } at[c] = now;
       try { await S.db.doc('going/' + key(id + '__' + S.me)).set({post: id, user: S.me, cats, pairs, dec, inv: g.inv || {}, at, created: g.created || now}); toast(a === 'dupok' ? `Dupla confirmada! A inscrição foi para o organizador.` : `Avisamos ${first(uid)} que você não vai jogar com ele.`); }
@@ -1597,7 +1608,7 @@ document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'pfile') { const fs = [...el.files].slice(0, 5); S.files = fs; $('#pthumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#ppick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Escolher fotos (até 5)'; }
   if (el.form && el.form.id === 'bform' && el.name === 'need') renderBkWith();
-  if (el.form && el.form.id === 'insf' && el.name === 'icat') { S.insCat = el.value; if (!isDup(el.value)) S.dupWith = null; renderDup(); }
+  if (el.form && el.form.id === 'insf' && el.name === 'ic') { if (!el.checked) delete S.dupWith[el.value]; renderDup(); }
   if (el.id === 'spfile' && el.files[0]) { try { S.spLogo = await logoDataUrl(el.files[0]); $('#splogo').innerHTML = `<img src="${S.spLogo}" style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px">`; $('#splogot').textContent = 'Logo escolhido · toque para trocar'; } catch (er) { toast('Não foi possível ler essa imagem.'); } }
   if (el.id === 'tpdf') { const fl = el.files[0], er = fl ? pdfOk(fl) : ''; if (er) { toast(er); el.value = ''; S.tPdf = null; } else S.tPdf = fl || null;
     $('#tpdftxt').textContent = S.tPdf ? S.tPdf.name : 'Regulamento em PDF (opcional)'; $('#tpdfsub').textContent = S.tPdf ? kb(S.tPdf.size) + ' · toque para trocar' : 'Toque para escolher o arquivo (até 8 MB)'; }
@@ -1605,7 +1616,11 @@ document.addEventListener('change', async e => {
     try { const r = await uploadPdf(fl, (i, n) => toast(`Enviando o regulamento… parte ${i} de ${n}`)); const old = p.event.rules; await S.db.doc('posts/' + p.id).update({event: Object.assign({}, p.event, {rules: r})}); await delPdf(old); toast('Regulamento publicado!'); }
     catch (er2) { toast(errMsg(er2, 'Não foi possível enviar o PDF.')); } }
   if (el.id === 'afile') { const fs = [...el.files].slice(0, 5); S.adFiles = fs; $('#athumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#apick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Fotos do item (até 5)'; }
-  if (el.id === 'tfile' && el.files[0]) { S.tPoster = el.files[0]; $('#tposter').outerHTML = `<img class="qimg" id="tposter" style="width:56px;height:56px" src="${URL.createObjectURL(el.files[0])}" alt="">`; $('#tpostertxt').textContent = 'Cartaz escolhido · toque para trocar'; }
+  if (el.id === 'tfile' && el.files[0]) { S.tPoster = [...el.files].slice(0, 3); $('#tposter').innerHTML = S.tPoster.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#tpostertxt').textContent = (S.tPoster.length === 1 ? 'Folder escolhido' : S.tPoster.length + ' imagens escolhidas') + ' · toque para trocar'; }
+  if (el.id === 'ffile' && el.files[0]) { const fs = [...el.files].slice(0, 3), p = S.posts.find(x => x.id === S.fPost); el.value = ''; if (!p || p.author !== S.me) return;
+    try { const ni = []; for (let i = 0; i < fs.length; i++) { toast(`Enviando o folder… ${i + 1} de ${fs.length}`); ni.push(await upload(fs[i], 1600)); } const old = imgsOf(p); await S.db.doc('posts/' + p.id).update({imgs: ni});
+      for (const im of old) if (String(im).startsWith('fs:')) { try { await S.db.doc('images/' + im.slice(3)).delete(); } catch (er) {} } toast('Folder publicado!'); }
+    catch (er2) { toast(errMsg(er2, 'Não foi possível enviar o folder.')); } }
   if (el.id === 'qfile' && el.files[0]) { S.qCover = el.files[0]; $('#qcoverprev').outerHTML = `<img class="qimg" id="qcoverprev" style="width:56px;height:56px" src="${URL.createObjectURL(el.files[0])}" alt="">`; $('#qcovertxt').textContent = 'Foto escolhida · toque para trocar'; }
   if (el.name === 'avatar' && el.files[0]) { S.pfAv = {file: el.files[0], url: URL.createObjectURL(el.files[0])}; render(); }
 });
@@ -1628,7 +1643,7 @@ document.addEventListener('submit', async e => {
       busy(true); await S.db.collection('matches').add({a: S.me, b: S.mOpp, by: S.me, winner: wa > wb ? S.me : S.mOpp, s1, s2, date: v('date'), court: v('court'), status: 'pending', created: Date.now()});
       closeSheet($('#msheet')); toast(`Enviado! Vale no ranking quando ${first(S.mOpp)} confirmar.`); }
     else if (f.id === 'tform') { if (!v('name') || !v('date')) return msg('Preencha o nome e a data.'); if (!DIVS.some(([k]) => f.elements['mod_' + k].checked)) return msg('Marque pelo menos uma modalidade (ex.: Simples Masculino).'); const link = fixUrl(v('link')); if (link === null) return msg('O link de inscrição não parece válido.'); if (v('end') && v('end') < v('date')) return msg('A data final é antes do começo.');
-      busy(true); const imgs = []; if (S.tPoster) { msg('Enviando o cartaz…'); imgs.push(await upload(S.tPoster, 1600)); }
+      busy(true); const imgs = []; for (let i = 0; i < (S.tPoster || []).length; i++) { msg(`Enviando o folder… ${i + 1} de ${S.tPoster.length}`); imgs.push(await upload(S.tPoster[i], 1600)); }
       let rules = null; if (S.tPdf) rules = await uploadPdf(S.tPdf, (i, n) => msg(`Enviando o regulamento… parte ${i} de ${n}`));
       const divs = DIVS.filter(([k]) => f.elements['mod_' + k].checked).map(([k]) => ({m: k, cls: splitCats(v('cls_' + k)).slice(0, 12)})), names = divNames({divs});
       const event = {name: v('name'), date: v('date'), end: v('end'), time: '', rules, city: v('city'), place: v('place'), divs, cats: names.join(', '), fee: v('fee'), prize: v('prize'), link, vagas: Number(v('vagas')) || 0};
@@ -1637,14 +1652,15 @@ document.addEventListener('submit', async e => {
     else if (f.id === 'spf') { const pid = f.dataset.post, P0 = S.posts.find(x => x.id === pid); if (!P0 || P0.author !== S.me) return; if (!v('name')) return msg('Escreva o nome do patrocinador.');
       busy(true); const sp = (P0.event.sponsors || []).concat([{name: v('name'), link: v('link'), logo: S.spLogo || ''}]);
       await S.db.doc('posts/' + pid).update({event: Object.assign({}, P0.event, {sponsors: sp})}); S.spLogo = null; f.reset(); $('#splogo').textContent = '🖼️'; $('#splogot').textContent = 'Logo (PNG com fundo transparente fica melhor)'; if (brOf(pid)) setTimeout(() => mutBr(pid, () => {}), 400); toast('Patrocinador adicionado!'); }
-    else if (f.id === 'insf') { const pid = f.dataset.post, c = v('icat'), p = S.posts.find(x => x.id === pid);
-      if (!c && catNames(p || {event: {}, id: pid}).length) return msg('Escolha a categoria.');
-      const dup = isDup(c); if (dup && !S.dupWith) return msg('Escolha o seu parceiro de dupla na lista.');
-      if (dup && entriesOf(pid).some(e => e.users.includes(S.dupWith) && sameCat(e.cat, c) && e.pst !== 'no')) return msg(`${first(S.dupWith)} já está inscrito nessa categoria com outra dupla.`);
-      const g = goingRec(pid, S.me) || {}, now = Date.now(), cats = (g.cats || []).filter(x => !sameCat(x, c)).concat(c ? [c] : []), pairs = Object.assign({}, g.pairs || {}), inv = Object.assign({}, g.inv || {});
-      if (dup) { pairs[c] = S.dupWith; inv[c] = true; } else { delete pairs[c]; delete inv[c]; }
+    else if (f.id === 'insf') { const pid = f.dataset.post, sel = [...f.querySelectorAll('input[name=ic]:checked')].map(x => x.value);
+      if (!sel.length) return msg('Marque pelo menos uma categoria.');
+      for (const c of sel.filter(isDup)) { const w = S.dupWith[c]; if (!w) return msg(`Escolha o seu parceiro em ${c}.`);
+        if (entriesOf(pid).some(e => e.users.includes(w) && sameCat(e.cat, c) && e.pst !== 'no')) return msg(`${first(w)} já está inscrito em ${c} com outra dupla.`); }
+      const g = goingRec(pid, S.me) || {}, now = Date.now(), cats = (g.cats || []).filter(x => !sel.some(c => sameCat(x, c))).concat(sel), pairs = Object.assign({}, g.pairs || {}), inv = Object.assign({}, g.inv || {});
+      for (const c of sel) { if (isDup(c)) { pairs[c] = S.dupWith[c]; inv[c] = true; } else { delete pairs[c]; delete inv[c]; } }
       busy(true); await S.db.doc('going/' + key(pid + '__' + S.me)).set({post: pid, user: S.me, cats, pairs, inv, dec: g.dec || {}, at: g.at || {}, created: g.created || now});
-      const pw = S.dupWith; S.dupWith = null; S.insCat = ''; toast(dup ? `Pedido enviado para ${first(pw)} confirmar a dupla.` : 'Pedido enviado! Aguarde a aprovação do organizador.'); }
+      const ps = [...new Set(sel.filter(isDup).map(c => S.dupWith[c]))]; S.dupWith = {}; S.insCats = [];
+      toast((sel.length > 1 ? `${sel.length} inscrições enviadas!` : 'Pedido enviado!') + (ps.length ? ` ${ps.map(first).join(' e ')} precisa${ps.length > 1 ? 'm' : ''} confirmar a dupla.` : ' Aguarde a aprovação do organizador.')); }
     else if (f.id === 'brf') { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0], name = v('q').replace(/\s+/g, ' '); if (!c0 || !name) return; const cid = c0.id;
       const u0 = [S.me, ...people()].find(x => nm(x).toLowerCase() === name.toLowerCase()), e0 = u0 && entriesOf(pid).find(e => e.st === 'ok' && e.users.includes(u0) && (!e.cat || sameCat(e.cat, c0.name)));
       if (u0 && !e0) { toast(goingRec(pid, u0) ? `${first(u0)} ainda não tem inscrição aprovada nesta categoria. Veja em 📋 Inscrições.` : `${first(u0)} tem conta no app: peça para tocar em Inscrever-se no torneio.`); return; }
