@@ -1222,7 +1222,7 @@ const lfVals = () => { const f = $('#lf'); return f ? [f.elements.email.value.tr
 
 /* ---------- moldura ---------- */
 const actCount = () => pendingForMe().length + invPending().length + dupInvites().length + [...S.bookings.filter(b => b.user === S.me).flatMap(b => Object.values(b.conf || {}).map(x => ({created: x && x.at})))].filter(x => (x.created || 0) > S.seen).length + [...S.likes.filter(l => l.user !== S.me && (S.posts.some(p => p.id === l.post && p.author === S.me))), ...S.comments.filter(c => c.author !== S.me && S.posts.some(p => p.id === c.post && p.author === S.me)), ...S.follows.filter(f => f.to === S.me)].filter(x => (x.created || 0) > S.seen).length;
-const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', draw: 'Chaves', album: 'Álbum', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
+const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', draw: 'Chaves', album: 'Álbum', torneios: 'Torneios', quadras: 'Marcar jogo', ranking: 'Ranking'};
 function header() {
   const r = S.route;
   if (!S.me) return `<span class="logo"><img src="logo-512.png" alt="">ALTRI<i>TENNIS</i></span>`;
@@ -1234,7 +1234,7 @@ function header() {
 function nav() {
   if (!S.me) return '';
   const t = S.stack.length ? S.stack[0].t : S.route.t, b = (k, ico, l) => `<button data-tab="${k}" class="${t === k ? 'on' : ''}">${ico}<span>${l}</span></button>`;
-  return b('home', I.home, 'Início') + b('torneios', I.trophy, 'Torneios') + `<button class="plus" data-act="new" aria-label="Publicar">${I.plus}</button>` + b('quadras', I.court, 'Quadras') + b('ranking', I.podium, 'Ranking');
+  return b('home', I.home, 'Início') + b('torneios', I.trophy, 'Torneios') + `<button class="plus" data-act="new" aria-label="Publicar">${I.plus}</button>` + b('quadras', I.court, 'Marcar jogo') + b('ranking', I.podium, 'Ranking');
 }
 function render() {
   const y = window.scrollY, fk = f => f.id || f.className;
