@@ -276,6 +276,14 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .bk2 .fin{position:absolute;text-align:center;line-height:1.1}.bk2 .fin .tr{display:block;font-size:30px;line-height:1.1}.bk2 .fin b{display:block;font:800 22px/1.1 var(--C);color:var(--ink);letter-spacing:.04em}
 .bk2 .chp{position:absolute;text-align:center;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}.bk2 .chp b{display:block;font:800 17px var(--C);color:var(--ball);text-transform:none;letter-spacing:0}
 .brfull{position:fixed;inset:0;z-index:28;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px)}.brfull .fx{position:sticky;top:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;z-index:2}
+.mods{display:grid;gap:8px}.mod{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.mod label{display:flex;align-items:center;gap:10px;font-weight:700}.mod label input{width:22px;min-height:22px;flex:none}.mod input[type=text]{margin-top:8px}
+.av2{display:inline-flex;flex:none}.av2 .av+.av{margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
+.entry{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.entry .who{flex:1}
+.invc{border:2px solid var(--ball);border-radius:14px;padding:12px;display:grid;gap:8px;background:light-dark(#f8fbe6,#1b2610)}
+.tchip{display:inline-flex;align-items:center;gap:6px;margin:0 12px 6px;padding:4px 10px;border-radius:99px;background:var(--tint);border:0;font-weight:700;font-size:13px;color:var(--acc)}
+.spons{display:flex;gap:10px;overflow-x:auto;padding:10px 14px 12px;scrollbar-width:none}.spons::-webkit-scrollbar{display:none}
+.sp{flex:none;display:grid;justify-items:center;gap:4px;width:92px;border:0;background:none;padding:0;color:var(--ink)}.sp .lg{width:92px;height:62px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}.sp .lg img{max-width:84%;max-height:80%;object-fit:contain}.sp .lg span{font:800 15px var(--C);color:#123}.sp small{font-size:11.5px;color:var(--soft);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sphd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0;font:800 13px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}.sphd button{border:0;background:none;color:var(--acc);font-weight:700;font-size:13px;text-transform:none;letter-spacing:0}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -304,6 +312,7 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
   <label class="pick"><input type="file" accept="image/*" multiple id="pfile"><span id="ppick">Escolher fotos (até 5)</span></label>
   <div class="thumbs" id="pthumbs"></div>
   <textarea name="caption" placeholder="Escreva uma legenda…" maxlength="1500"></textarea>
+  <label class="l" id="ptourw">🏆 Fotos de torneio? Marque para ir ao álbum<select name="tour" id="ptour"></select></label>
   <div class="two"><button type="button" class="btn ghost" data-act="close">Cancelar</button><button class="btn" id="pgo">Publicar</button></div>
   <p class="msg"></p>
 </form></div>
@@ -330,7 +339,8 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
   <label class="l">Vagas<input type="number" name="vagas" min="0" inputmode="numeric" placeholder="Sem limite"></label>
   <input type="text" name="city" list="cities" placeholder="Cidade" maxlength="40">
   <input type="text" name="place" placeholder="Local (clube ou condomínio, endereço)" maxlength="100">
-  <input type="text" name="cats" placeholder="Categorias (ex.: 3ª e 4ª classe, Duplas mistas)" maxlength="120">
+  <b style="margin-top:4px">Modalidades e categorias</b><small style="color:var(--soft);margin-top:-6px">Marque as modalidades e escreva as categorias de cada uma, separadas por vírgula.</small>
+  <div class="mods"><div class="mod"><label><input type="checkbox" name="mod_SM">Simples Masculino</label><input type="text" name="cls_SM" placeholder="Categorias (ex.: A, B, C)" maxlength="80"></div><div class="mod"><label><input type="checkbox" name="mod_SF">Simples Feminino</label><input type="text" name="cls_SF" placeholder="Categorias (ex.: A, B, C)" maxlength="80"></div><div class="mod"><label><input type="checkbox" name="mod_DM">Duplas Masculinas</label><input type="text" name="cls_DM" placeholder="Categorias (ex.: A, B, C)" maxlength="80"></div><div class="mod"><label><input type="checkbox" name="mod_DF">Duplas Femininas</label><input type="text" name="cls_DF" placeholder="Categorias (ex.: A, B, C)" maxlength="80"></div><div class="mod"><label><input type="checkbox" name="mod_DX">Duplas Mistas</label><input type="text" name="cls_DX" placeholder="Categorias (ex.: A, B, C)" maxlength="80"></div></div>
   <div class="two"><input type="text" name="fee" placeholder="Inscrição (ex.: R$ 120)" maxlength="40"><input type="text" name="prize" placeholder="Premiação (ex.: troféus)" maxlength="60"></div>
   <input type="text" name="link" placeholder="Link de inscrição (opcional), https://…" inputmode="url" autocomplete="off" maxlength="500">
   <label class="pdfpick"><span class="e">📄</span><span><b id="tpdftxt">Regulamento em PDF (opcional)</b><small id="tpdfsub">Toque para escolher o arquivo (até 8 MB)</small></span><input type="file" accept="application/pdf,.pdf" id="tpdf"></label>
@@ -641,11 +651,12 @@ function media(p) {
 }
 const inscBtn = ev => { if (!(ev.link && /^https?:\/\//i.test(ev.link))) return ''; if (!inscOpen(ev)) return '<span class="insc closed">Inscrições encerradas</span>'; return `<a class="insc" ${linkAttrs(ev.link)}>Fazer inscrição ↗${ev.fee ? `<small>${esc(ev.fee)}</small>` : ''}</a>`; };
 function evStrip(p) {
-  const ev = p.event, g = goingOf(p.id).filter(x => insSt(p.id, x.user) === 'ok'), wt = insCount(p.id, 'wait'), on = isGoing(p.id), past = dLeft(evEnd(ev)) < 0, st = on ? insSt(p.id, S.me) : '';
+  const ev = p.event, es = entriesOf(p.id), okE = es.filter(e => e.st === 'ok'), g = okE.flatMap(e => e.users).filter((u, i, a) => a.indexOf(u) === i).map(u => ({user: u})), wt = es.filter(e => e.st === 'wait').length, mine = es.filter(e => e.users.includes(S.me)), inv = dupInvites().filter(x => x.pid === p.id), on = mine.length > 0 || inv.length > 0, past = dLeft(evEnd(ev)) < 0;
+  const st = inv.length ? 'Confirmar dupla' : !mine.length ? 'Inscrever-se' : mine.some(e => e.st === 'ok') ? 'Inscrito ✓' : mine.some(e => e.st === 'partner') ? 'Aguardando parceiro' : mine.every(e => e.st === 'no') ? 'Recusada' : 'Aguardando';
   return `<div class="evs">${dateBox(ev.date)}<div class="info"><h3>${esc(ev.name)}</h3><p>${esc(fdate(ev.date) + (ev.time ? ' · ' + ev.time : ''))}${cdTag(ev)}</p>
   <p>${[ev.fee ? 'Inscrição ' + ev.fee : '', ev.prize].filter(Boolean).map(esc).join(' · ')}</p>
-  <p>${g.length ? `<span class="stack">${g.slice(0, 3).map(x => av(x.user, 22)).join('')}</span> ` : ''}${ev.vagas > 0 ? `${Math.min(g.length, ev.vagas)}/${ev.vagas} vagas confirmadas` : `${g.length} ${g.length === 1 ? 'inscrito confirmado' : 'inscritos confirmados'}`}${wt ? ` · ${wt} aguardando` : ''}</p></div>
-  ${past && !on ? '' : `<button class="go${on ? ' on' : ''}" data-act="insc" data-id="${esc(p.id)}">${!on ? 'Inscrever-se' : st === 'ok' ? 'Inscrito ✓' : st === 'no' ? 'Recusada' : 'Aguardando'}</button>`}</div>${inscBtn(ev)}`;
+  <p>${g.length ? `<span class="stack">${g.slice(0, 3).map(x => av(x.user, 22)).join('')}</span> ` : ''}${ev.vagas > 0 ? `${Math.min(okE.length, ev.vagas)}/${ev.vagas} vagas confirmadas` : `${okE.length} ${okE.length === 1 ? 'inscrição confirmada' : 'inscrições confirmadas'}`}${wt ? ` · ${wt} aguardando` : ''}</p>${(ev.divs || []).length ? `<p>${esc((ev.divs || []).map(d => (DIVS.find(x => x[0] === d.m) || [0, d.m])[1] + ((d.cls || []).length ? ' ' + d.cls.join(', ') : '')).join(' · '))}</p>` : ''}</div>
+  ${past && !on ? '' : `<button class="go${on ? ' on' : ''}${inv.length ? ' warn' : ''}" data-act="insc" data-id="${esc(p.id)}">${st}</button>`}</div>${inscBtn(ev)}`;
 }
 function seekBar(p) {
   const l = S.seeking.filter(x => x.post === p.id && !isBlocked(x.user)), past = dLeft(evEnd(p.event)) < 0; if (past && !l.length) return '';
@@ -666,8 +677,9 @@ function postCard(p) {
     ${p.author !== S.me && !isFol(p.author) ? `<button class="btn sm ghost" data-act="follow" data-uid="${esc(p.author)}">Seguir</button>` : ''}
     <button class="ib" data-act="menu" data-id="${esc(p.id)}" aria-label="Opções">${I.dots}</button></header>
   ${S.menu === p.id ? `<div class="menu">${p.author === S.me ? `<button data-act="editcap" data-id="${esc(p.id)}">Editar legenda</button>${ev ? `<button data-act="editlink" data-id="${esc(p.id)}">${p.event.link ? 'Editar link de inscrição' : 'Adicionar link de inscrição'}</button>` : ''}` : `<button data-act="report" data-id="${esc(p.id)}">Denunciar</button><button data-act="block" data-uid="${esc(p.author)}">Bloquear ${esc(first(p.author))}</button>`}${canDel ? `<button class="danger" data-act="del" data-id="${esc(p.id)}">Excluir</button>` : ''}<button data-act="menu" data-id="">Cancelar</button></div>` : ''}
+  ${!ev && p.tour && S.posts.some(x => x.id === p.tour) ? `<button class="tchip" data-act="album" data-id="${esc(p.tour)}">🏆 ${esc(S.posts.find(x => x.id === p.tour).event.name)} · álbum</button>` : ''}
   ${media(p)}
-  ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + rulesBar(p) + brBar(p) + seekBar(p) : ''}
+  ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + rulesBar(p) + brBar(p) + albumBar(p) + spBar(p) : ''}
   ${actsRow(p.id)}
   ${S.editCap === p.id ? `<form class="capf form" data-post="${esc(p.id)}"><textarea name="caption" maxlength="1500">${esc(p.caption || '')}</textarea><div class="two"><button type="button" class="btn ghost sm" data-act="editcap" data-id="${esc(p.id)}">Cancelar</button><button class="btn sm">Salvar legenda</button></div></form>`
     : p.caption ? `<p class="line" style="white-space:pre-line"><button class="lnk" data-act="prof" data-uid="${esc(p.author)}">${esc(nm(p.author))}</button> ${esc(p.caption)}</p>` : ''}
@@ -702,8 +714,8 @@ function home() {
   const st = `<div class="stories"><button class="st" data-act="${mineR ? 'story' : 'newfoto'}" data-uid="${esc(S.me)}"><span class="ring${mineR ? ' on' : ''} addst">${av(S.me, 62)}${mineR ? '' : '<b>+</b>'}</span><span>Seu story</span></button>${others.map(u => `<button class="st" data-act="story" data-uid="${esc(u)}"><span class="ring on">${av(u, 62)}</span><span>${esc(first(u))}</span></button>`).join('')}</div>`;
   const pend = pendingForMe(), mineB = S.bookings.filter(b => inBk(b) && upcoming(b) && dLeft(b.date) <= 1).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 2);
   const soon = S.posts.filter(p => isEv(p) && dLeft(p.event.date) <= 1 && dLeft(evEnd(p.event)) >= 0).slice(0, 2);
-  const inv = invPending();
-  const banners = inv.slice(0, 2).map(b => `<button class="today warn" data-act="bk" data-id="${esc(b.id)}"><span class="big">CONFIRMAR</span><span><b>${esc(first(b.user))} marcou um jogo com você</b><small>${esc(dayWord(b.date))} às ${esc(b.time)} · ${esc(bkWhere(b))}</small></span></button>`).join('') + (pend.length ? `<button class="today warn" data-act="act"><span class="big">CONFIRMAR</span><span><b>${pend.length === 1 ? `${esc(first(pend[0].a))} lançou um jogo contra você` : `${pend.length} resultados esperando você`}</b><small>Confira o placar para valer no ranking</small></span></button>` : '') +
+  const inv = invPending(), dinv = dupInvites();
+  const banners = dinv.slice(0, 2).map(x => `<button class="today warn" data-act="insc" data-id="${esc(x.pid)}"><span class="big">DUPLA</span><span><b>${esc(first(x.from))} te inscreveu como dupla</b><small>${esc(x.cat)} · ${esc(((S.posts.find(p => p.id === x.pid) || {}).event || {}).name || '')}</small></span></button>`).join('') + inv.slice(0, 2).map(b => `<button class="today warn" data-act="bk" data-id="${esc(b.id)}"><span class="big">CONFIRMAR</span><span><b>${esc(first(b.user))} marcou um jogo com você</b><small>${esc(dayWord(b.date))} às ${esc(b.time)} · ${esc(bkWhere(b))}</small></span></button>`).join('') + (pend.length ? `<button class="today warn" data-act="act"><span class="big">CONFIRMAR</span><span><b>${pend.length === 1 ? `${esc(first(pend[0].a))} lançou um jogo contra você` : `${pend.length} resultados esperando você`}</b><small>Confira o placar para valer no ranking</small></span></button>` : '') +
     mineB.map(b => { const c = courtOf(b.court) || {}; return `<button class="today" data-act="court" data-id="${esc(b.court)}" data-date="${esc(b.date)}"><span class="big">${dLeft(b.date) === 0 ? 'HOJE' : 'AMANHÃ'} ${esc(b.time)}</span><span><b>${esc(c.name || 'Quadra')} · ${esc(c.condo || '')}</b><small>${fmtL(b)} · ${(b.players || []).map(first).map(esc).join(', ')}${b.open && spots(b) ? ` · falta${spots(b) > 1 ? 'm' : ''} ${spots(b)}` : ''}</small></span></button>`; }).join('') +
     soon.map(p => `<button class="today" data-act="post" data-id="${esc(p.id)}"><span class="big">${dLeft(p.event.date) === 1 ? 'AMANHÃ' : 'HOJE'}</span><span><b>${esc(p.event.name)}</b><small>${esc([p.event.time, p.event.place || p.event.city].filter(Boolean).join(' · '))}</small></span></button>`).join('');
   const fol = new Set(following(S.me).map(f => f.to)); fol.add(S.me);
@@ -806,6 +818,27 @@ function rulesBar(p) { const r = p.event.rules, own = p.author === S.me || S.can
   if (r && (r.ids || []).length) return `<button class="seekb" data-act="rpdfopen" data-id="${esc(p.id)}">📄 <span><b>Regulamento</b> · PDF${r.size ? ' · ' + kb(r.size) : ''}</span><span class="ar">›</span></button>${p.author === S.me ? `<button class="seekb" style="border-top:0;padding-top:0;font-size:13px;color:var(--soft)" data-act="rpdfadd" data-id="${esc(p.id)}">Trocar o PDF do regulamento</button>` : ''}`;
   return p.author === S.me ? `<button class="seekb" data-act="rpdfadd" data-id="${esc(p.id)}">📄 <span><b>Adicionar regulamento em PDF</b></span><span class="ar">+</span></button>` : ''; }
 
+/* ---------- patrocinadores do torneio ---------- */
+async function logoDataUrl(file) { const b = await decodeImg(file), W = b.width || b.naturalWidth, H = b.height || b.naturalHeight, s = Math.min(1, 260 / Math.max(W, H)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(W * s)); c.height = Math.max(1, Math.round(H * s)); const x = c.getContext('2d'); x.drawImage(b, 0, 0, c.width, c.height); let u = c.toDataURL('image/png');
+  if (u.length > 90000) { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const y = d.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, d.width, d.height); y.drawImage(c, 0, 0); u = d.toDataURL('image/jpeg', .85); } return u; }
+const spLogo = s => s.logo && /^data:image\//.test(s.logo) ? `<img src="${esc(s.logo)}" alt="${esc(s.name || '')}">` : `<span>${esc((s.name || '?').slice(0, 10))}</span>`;
+function spStrip(sp, pid, own, title) { if (!(sp || []).length && !own) return '';
+  return `<div class="sphd"><span>${title || 'Patrocínio'}</span>${own ? `<button data-act="spedit" data-id="${esc(pid)}">${(sp || []).length ? 'Editar' : '+ Adicionar patrocinador'}</button>` : ''}</div>${(sp || []).length ? `<div class="spons">${sp.map((s, i) => `<button class="sp" data-act="splink" data-id="${esc(pid)}" data-i="${i}"><span class="lg">${spLogo(s)}</span><small>${esc(s.name || '')}</small></button>`).join('')}</div>` : '<p class="note" style="margin:6px 14px 10px">Mostre aqui as marcas que apoiam o torneio: aparecem no post, nas chaves e no link público.</p>'}`; }
+const spBar = p => spStrip(p.event.sponsors, p.id, p.author === S.me);
+function spSheet(pid) { S.spLogo = null; openS(() => { const p = S.posts.find(x => x.id === pid); if (!p) return; const sp = p.event.sponsors || [];
+  $('#sbox').innerHTML = `<div class="grab"></div><h2>Patrocinadores</h2><p class="sub">${esc(p.event.name)}</p>
+  ${sp.map((s, i) => `<div class="entry"><span class="sp" style="width:70px"><span class="lg" style="width:70px;height:48px">${spLogo(s)}</span></span><span class="who"><b>${esc(s.name)}</b><small>${esc(s.link || 'sem link')}</small></span><button class="ib" data-act="spdel" data-id="${esc(pid)}" data-i="${i}" aria-label="Tirar">✕</button></div>`).join('')}
+  ${sp.length < 8 ? `<form id="spf" class="form" style="padding:0" data-post="${esc(pid)}"><b>Novo patrocinador</b>
+    <label class="pdfpick"><span class="e" id="splogo">🖼️</span><span><b id="splogot">Logo (PNG com fundo transparente fica melhor)</b><small>Toque para escolher a imagem</small></span><input type="file" accept="image/*" id="spfile"></label>
+    <input type="text" name="name" maxlength="40" placeholder="Nome da empresa" required>
+    <input type="text" name="link" maxlength="200" placeholder="Site, @instagram ou WhatsApp (opcional)">
+    <div class="two"><button type="button" class="btn ghost" data-act="sclose2">Fechar</button><button class="btn">Adicionar</button></div><p class="msg"></p></form>` : '<p class="note">Limite de 8 patrocinadores.</p>'}`; if (S.spLogo) { $('#splogo').innerHTML = `<img src="${S.spLogo}" style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px">`; $('#splogot').textContent = 'Logo escolhido · toque para trocar'; } }); }
+function spGo(s) { const l = String(s.link || '').trim(); if (!l) return; const dg = l.replace(/\D/g, '');
+  if (/^@/.test(l) || /^instagram\.com/i.test(l)) { const u = 'https://instagram.com/' + l.replace(/^@|^(https?:\/\/)?(www\.)?instagram\.com\//i, ''); window.open(u, '_blank'); return; }
+  if (!/[a-z]/i.test(l) && dg.length >= 10) { openWa(`Olá! Vi a ${s.name} como patrocinadora de um torneio no Altri Tennis.`, dg); return; }
+  const u = fixUrl(l); if (u) { if (NATIVE) location.href = u; else window.open(u, '_blank'); } }
+
 /* ---------- chaves do torneio (mata-mata) ---------- */
 const brOf = pid => S.brackets.find(b => b.id === pid);
 const brCats = pid => (brOf(pid) || {}).cats || [];
@@ -825,20 +858,39 @@ function doDraw(c) { const n = c.players.length, size = brSize(n), idx = c.playe
   const seeded = idx.filter(i => c.players[i].seed).sort((a, b) => c.players[a].seed - c.players[b].seed), rest = idx.filter(i => !c.players[i].seed);
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   const ranks = [...seeded, ...rest]; c.draw = seedOrder(size).map(k => k <= n ? ranks[k - 1] : -1); c.res = {}; c.when = {}; }
-const plName = (c, i) => { if (i === -1) return 'BYE'; if (i === null) return 'A definir'; const p0 = c.players[i] || {}; return (p0.u && prof(p0.u).name) || (p0.n && p0.n !== 'Ex-jogador' && p0.n !== 'Jogador' ? p0.n : 'Jogador sem nome'); };
+const plName = (c, i) => { if (i === -1) return 'BYE'; if (i === null) return 'A definir'; const p0 = c.players[i] || {}; if (p0.u2) return prof(p0.u).name && prof(p0.u2).name ? shortNm(p0.u) + ' / ' + shortNm(p0.u2) : p0.n || 'Dupla'; return (p0.u && prof(p0.u).name) || (p0.n && p0.n !== 'Ex-jogador' && p0.n !== 'Jogador' ? p0.n : 'Jogador sem nome'); };
 const brChamp = c => c.draw ? brWin(c, brRounds(c) - 1, 0) : null;
-const aprOf = (pid, u) => ((brOf(pid) || {}).apr || {})[u];
-const insSt = (pid, u) => { const a = aprOf(pid, u); return a ? a.s : 'wait'; };
+const DIVS = [['SM', 'Simples Masculino'], ['SF', 'Simples Feminino'], ['DM', 'Duplas Masculinas'], ['DF', 'Duplas Femininas'], ['DX', 'Duplas Mistas']];
+const isDup = name => /^duplas/i.test(String(name || '').trim());
+const shortNm = u => { const n = (prof(u).name || nm(u) || '').trim().split(/\s+/); return n.length > 1 ? n[0] + ' ' + n[n.length - 1].charAt(0) + '.' : n[0] || 'Jogador'; };
+const pairKey = (a, b) => [a, b].sort().join('+');
 const goingRec = (pid, u) => S.going.find(g => g.post === pid && g.user === u);
-const insCount = (pid, s) => goingOf(pid).filter(g => !isBlocked(g.user) && insSt(pid, g.user) === s).length;
-const splitCats = s => String(s || '').split(/[,;·]|\s+e\s+/).map(x => x.trim()).filter(x => x && x.length <= 40);
-const catNames = p => { const out = []; (brCats(p.id).length ? brCats(p.id).map(c => c.name) : splitCats(p.event.cats)).forEach(n => { if (!out.some(x => x.toLowerCase() === n.toLowerCase())) out.push(n); }); return out; };
-const wantsCat = (pid, u, name) => { const g = goingRec(pid, u), cs = (g && g.cats) || []; return !cs.length || cs.some(x => x.toLowerCase() === name.toLowerCase()); };
-const approvedFor = (pid, c, any) => goingOf(pid).map(g => g.user).filter(u => insSt(pid, u) === 'ok' && !isBlocked(u) && !c.players.some(x => x.u === u) && (any || wantsCat(pid, u, c.name)));
-const dropFromOpen = (cs, u) => cs.forEach(c => { if (c.draw) return; const i = c.players.findIndex(x => x.u === u); if (i < 0) return; const s = c.players[i].seed; c.players.splice(i, 1); if (s) c.players.forEach(x => { if (x.seed > s) x.seed--; }); });
+const splitCats = s => String(s || '').split(/[,;·]|\s+e\s+/).map(x => x.trim()).filter(x => x && x.length <= 60);
+const divNames = ev => (ev.divs || []).flatMap(d => { const lb = (DIVS.find(x => x[0] === d.m) || [0, d.m])[1]; return (d.cls || []).length ? d.cls.map(c => lb + ' · ' + c) : [lb]; });
+const catNames = p => { const out = []; (brCats(p.id).length ? brCats(p.id).map(c => c.name) : (p.event.divs || []).length ? divNames(p.event) : splitCats(p.event.cats)).forEach(n => { if (!out.some(x => x.toLowerCase() === n.toLowerCase())) out.push(n); }); return out; };
+const sameCat = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+function entriesOf(pid) {
+  const out = new Map(), apr = (brOf(pid) || {}).apr || {};
+  for (const g of goingOf(pid)) { if (isBlocked(g.user)) continue; const cats = (g.cats || []).length ? g.cats : (Object.keys(g.dec || {}).length ? [] : ['']);
+    for (const c of cats) { const p = (g.pairs || {})[c];
+      if (p) { const pg = goingRec(pid, p), mutual = !!pg && (pg.pairs || {})[c] === g.user, dec = !!pg && (pg.dec || {})[c] === g.user, k = c + '::' + pairKey(g.user, p); if (out.has(k)) continue;
+        const inviter = mutual ? ((g.inv || {})[c] ? g.user : (pg.inv || {})[c] ? p : g.user) : g.user, other = inviter === g.user ? p : g.user;
+        out.set(k, {k, cat: c, users: [inviter, other], dup: true, pst: mutual ? 'ok' : dec ? 'no' : 'wait', created: g.created}); }
+      else { const k = c + '::' + g.user; if (!out.has(k)) out.set(k, {k, cat: c, users: [g.user], dup: false, pst: 'ok', created: g.created}); } } }
+  return [...out.values()].map(e => { const a = apr[e.k] || (!e.dup && apr[e.users[0]]); e.st = e.pst !== 'ok' ? 'partner' : a ? a.s : 'wait'; return e; });
+}
+const insCount = (pid, s) => entriesOf(pid).filter(e => e.st === s).length;
+const entName = e => e.users.map(u => e.dup ? shortNm(u) : nm(u)).join(' / ');
+const entAv = (e, s) => e.users.length > 1 ? `<span class="av2">${e.users.map(u => av(u, s)).join('')}</span>` : av(e.users[0], s);
+const inPlayers = (c, e) => c.players.some(x => x.k === e.k || (!e.dup && !x.k && x.u === e.users[0] && !x.u2));
+const approvedFor = (pid, c, any) => entriesOf(pid).filter(e => e.st === 'ok' && (any || !e.cat || sameCat(e.cat, c.name)) && !inPlayers(c, e));
+const entPlayer = e => Object.assign({n: entName(e), u: e.users[0], k: e.k}, e.users[1] ? {u2: e.users[1]} : {});
+const dropFromOpen = (cs, e) => cs.forEach(c => { if (c.draw) return; const i = c.players.findIndex(x => x.k === e.k || (!e.dup && !x.k && x.u === e.users[0] && !x.u2)); if (i < 0) return; const s = c.players[i].seed; c.players.splice(i, 1); if (s) c.players.forEach(x => { if (x.seed > s) x.seed--; }); });
+const myEntries = pid => entriesOf(pid).filter(e => e.users.includes(S.me));
+const dupInvites = () => S.going.filter(g => g.user !== S.me && !isBlocked(g.user) && S.posts.some(p => p.id === g.post)).flatMap(g => Object.entries(g.pairs || {}).filter(([c, u]) => u === S.me).filter(([c]) => { const mine = goingRec(g.post, S.me); return !(mine && ((mine.pairs || {})[c] === g.user || (mine.dec || {})[c] === g.user)); }).map(([c]) => ({pid: g.post, cat: c, from: g.user, at: g.created})));
 async function mutBr(pid, fn, ok) { const d = brOf(pid) || {}, cats = JSON.parse(JSON.stringify(d.cats || [])), apr = JSON.parse(JSON.stringify(d.apr || {})); if (fn(cats, apr) === false) return false;
-  cats.forEach(c => c.players.forEach(x => { if (x.u && prof(x.u).name) x.n = prof(x.u).name; }));
-  const pe = (S.posts.find(x => x.id === pid) || {}).event || {}, ev = {name: pe.name || '', date: pe.date || '', end: pe.end || '', place: pe.place || '', city: pe.city || ''};
+  cats.forEach(c => c.players.forEach(x => { if (x.u2) { if (prof(x.u).name && prof(x.u2).name) x.n = shortNm(x.u) + ' / ' + shortNm(x.u2); } else if (x.u && prof(x.u).name) x.n = prof(x.u).name; }));
+  const pe = (S.posts.find(x => x.id === pid) || {}).event || {}, ev = {name: pe.name || '', date: pe.date || '', end: pe.end || '', place: pe.place || '', city: pe.city || '', sponsors: pe.sponsors || []};
   try { await S.db.doc('brackets/' + pid).set({post: pid, owner: d.owner || S.me, cats, apr, ev, updated: Date.now()}); if (ok) toast(ok); return true; }
   catch (er) { toast(errMsg(er, 'Não foi possível salvar a chave.')); return false; } }
 function brBar(p) { const cats = brCats(p.id), can = canBr(p); if (!cats.length && !can) return ''; const wt = can ? insCount(p.id, 'wait') : 0;
@@ -856,7 +908,7 @@ function bk2Line(c, i, side, ok, x, w, a, b) {
   if (i === null) return '<div class="ln tbd"><span class="sd"></span><span class="n"></span></div>';
   const pl = c.players[i] || {}, g = ok ? (x.wo ? (x.w === side ? 'W.O.' : '') : (side === 0 ? x.s1 : x.s2).join(' ')) : '';
   const cls = w !== null && w >= 0 && (ok || a === -1 || b === -1) ? (w === i ? ' w' : ' l') : '';
-  const pic = pl.u && prof(pl.u).name ? av(pl.u, 18) : `<span class="av" style="--s:18px;--h:${hue(plName(c, i))}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`;
+  const pic = pl.u2 ? `<span class="av2">${av(pl.u, 18)}${av(pl.u2, 18)}</span>` : pl.u && prof(pl.u).name ? av(pl.u, 18) : `<span class="av" style="--s:18px;--h:${hue(plName(c, i))}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`;
   return `<div class="ln${cls}${pl.u && pl.u === S.me ? ' me' : ''}"><span class="sd">${pl.seed || ''}</span>${pic}<span class="n">${esc(plName(c, i))}</span><span class="g">${esc(g)}</span></div>`; }
 function bracket2(c, can, pid) {
   const R = brRounds(c), BW = 158, GX = 26, LH = 28, BH = 2 * LH, UNIT = BH + 18, FW = 168; let TOP = 26;
@@ -885,6 +937,7 @@ function drawView(pid, pubDoc) {
   const ev = p.event, cats = pubDoc ? pubDoc.cats || [] : brCats(pid), can = !pubDoc && canBr(p), fix = can && brOf(pid) && !brOf(pid).ev && !(S.evFix = S.evFix || {})[pid] && (S.evFix[pid] = setTimeout(() => mutBr(pid, () => {}), 300)), c = cats.find(x => x.id === S.brCat) || cats[0];
   let out = `<div class="ahead"><h2>${esc(ev.name)}</h2><p>${esc([fdate(ev.date) + (ev.end && ev.end !== ev.date ? ' a ' + fdate(ev.end) : ''), ev.place || ev.city].filter(Boolean).join(' · '))}</p></div>`;
   if (can) { const wt = insCount(pid, 'wait'), ok = insCount(pid, 'ok'); out += `<button class="seekb" style="border-top:0;border-bottom:1px solid var(--line)" data-act="aprlist" data-id="${esc(pid)}">📋 <span><b>Inscrições</b> · ${ok} ${ok === 1 ? 'aprovada' : 'aprovadas'}${wt ? ` <span class="pill wait">${wt} para aprovar</span>` : ''}</span><span class="ar">›</span></button>`; }
+  if ((ev.sponsors || []).length) out += spStrip(ev.sponsors, pid, false, 'Apresentado por');
   if (cats.length || can) out += `<div class="chips">${cats.map(x => `<button class="btn sm${c && x.id === c.id ? '' : ' ghost'}" data-act="brcat" data-f="${esc(x.id)}">${esc(x.name)}${x.draw ? ' 🏆' : ''}</button>`).join('')}${can ? '<button class="btn sm ghost" data-act="brnewcat">+ Categoria</button>' : ''}</div>`;
   if (pubDoc && !c) return out + '<p class="note">As chaves deste torneio ainda não foram montadas.</p>';
   if (!c) return out + (can ? emptyBox('Monte as chaves', 'Crie as categorias (ex.: 3ª classe, Duplas mistas), inscreva os jogadores e sorteie a chave de mata-mata.', '+ Criar categoria', 'brnewcat') : '<p class="note">O organizador ainda não montou as chaves deste torneio.</p>');
@@ -892,10 +945,10 @@ function drawView(pid, pubDoc) {
   if (!c.draw) {
     out += `<h2 class="sec">Inscritos · ${esc(c.name)} (${n})</h2>`;
     if (can) { const q = S.brq.trim().toLowerCase(), have = new Set(c.players.map(x => x.u).filter(Boolean));
-      const sug = q ? approvedFor(pid, c, true).filter(u => !have.has(u) && nm(u).toLowerCase().includes(q)).slice(0, 8) : [];
+      const sug = q ? approvedFor(pid, c, true).filter(e => entName(e).toLowerCase().includes(q) || e.users.some(u => nm(u).toLowerCase().includes(q))).slice(0, 8) : [];
       out += `<form class="brform" id="brf"><input type="search" name="q" placeholder="Nome do jogador ou dupla (ex.: Ana / Bia)" autocomplete="off" maxlength="60"><button class="btn">Adicionar</button></form>
-      ${sug.length ? `<div class="brlist">${sug.map(u => `<button class="row" data-act="brpick" data-uid="${esc(u)}">${av(u, 34)}<span class="who"><b>${esc(nm(u))}</b><small>Inscrição aprovada · toque para colocar na chave</small></span></button>`).join('')}</div>` : ''}`; }
-    out += n ? c.players.map((pl, i) => `<div class="row">${pl.u && prof(pl.u).name ? av(pl.u, 38) : `<span class="av" style="--s:38px;--h:${hue(pl.n)}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`}<span class="who"><b>${esc(plName(c, i))}</b><small>${pl.seed ? 'Cabeça de chave nº ' + pl.seed : pl.u ? esc(sub2(pl.u) || 'No app') : 'Sem conta no app'}</small></span>
+      ${sug.length ? `<div class="brlist">${sug.map(e => `<button class="row" data-act="brpick" data-f="${esc(e.k)}">${entAv(e, 30)}<span class="who"><b>${esc(entName(e))}</b><small>${esc(e.cat || 'Sem categoria')} · aprovada · toque para colocar na chave</small></span></button>`).join('')}</div>` : ''}`; }
+    out += n ? c.players.map((pl, i) => `<div class="row">${pl.u2 ? `<span class="av2">${av(pl.u, 34)}${av(pl.u2, 34)}</span>` : pl.u && prof(pl.u).name ? av(pl.u, 38) : `<span class="av" style="--s:38px;--h:${hue(pl.n)}">${esc(plName(c, i).charAt(0).toUpperCase())}</span>`}<span class="who"><b>${esc(plName(c, i))}</b><small>${pl.seed ? 'Cabeça de chave nº ' + pl.seed : pl.u2 ? 'Dupla' : pl.u ? esc(sub2(pl.u) || 'No app') : 'Sem conta no app'}</small></span>
       ${can ? `<button class="btn sm${pl.seed ? '' : ' ghost'}" data-act="brseed" data-id="${esc(pid)}" data-i="${i}" aria-label="Cabeça de chave">${pl.seed ? '★ ' + pl.seed : '☆'}</button><button class="ib" data-act="brrm" data-id="${esc(pid)}" data-i="${i}" aria-label="Remover">✕</button>` : ''}</div>`).join('')
       : `<p class="note">${can ? 'Quem se inscreve pelo app entra aqui quando você aprova a inscrição (em 📋 Inscrições, depois do pagamento). Para quem não tem conta no app, escreva o nome acima e toque em Adicionar.' : 'Ninguém inscrito ainda.'}</p>`;
     if (can) { const gl = approvedFor(pid, c);
@@ -909,27 +962,42 @@ function drawView(pid, pubDoc) {
   if (ch !== null && ch >= 0) { const vi = brLoser(c, R - 1, 0), th = has3p(c) ? brWin(c, -1, 0) : null;
     out += `<div class="champ"><span class="e">🏆</span><span><small>Campeão · ${esc(c.name)}</small><b>${esc(plName(c, ch))}</b>${vi >= 0 || (th !== null && th >= 0) ? `<small style="text-transform:none;letter-spacing:0;font-size:13.5px;margin-top:4px">${vi >= 0 ? '🥈 ' + esc(plName(c, vi)) : ''}${th !== null && th >= 0 ? ' · 🥉 ' + esc(plName(c, th)) : ''}</small>` : ''}</span></div>`; }
   const bk = bracket2(c, can, pid);
-  out += S.brFull ? `<div class="brfull"><div class="fx"><b style="font:800 20px var(--C)">${esc(ev.name)} · ${esc(c.name)}</b><button class="btn sm" data-act="brfull">Fechar ✕</button></div><div class="bk2wrap">${bk}</div></div>` : `<div class="pbtns" style="padding-bottom:0"><button class="btn sm ghost" data-act="brfull">⤢ Ver em tela cheia</button></div><div class="bk2wrap">${bk}</div>`;
+  out += S.brFull ? `<div class="brfull"><div class="fx"><b style="font:800 20px var(--C)">${esc(ev.name)} · ${esc(c.name)}</b><button class="btn sm" data-act="brfull">Fechar ✕</button></div><div class="bk2wrap">${bk}</div>${(ev.sponsors || []).length ? spStrip(ev.sponsors, pid, false, 'Apresentado por') : ''}</div>` : `<div class="pbtns" style="padding-bottom:0"><button class="btn sm ghost" data-act="brfull">⤢ Ver em tela cheia</button></div><div class="bk2wrap">${bk}</div>`;
   out += can ? `<p class="note">Toque num jogo com borda azul para lançar o placar, o W.O. ou o horário. Quem vence avança sozinho na chave. Estes jogos não contam no ranking.</p>` : '';
   out += pubDoc ? '' : `<div class="pbtns"><button class="btn ghost" data-act="brshare" data-id="${esc(pid)}">Compartilhar no WhatsApp</button><button class="btn ghost" data-act="brlink" data-id="${esc(pid)}">Copiar link das chaves</button></div><div class="pbtns">${can ? `${brRounds(c) >= 2 ? `<button class="btn ghost" data-act="br3p" data-id="${esc(pid)}">${c.third === false ? 'Incluir disputa de 3º lugar' : 'Sem disputa de 3º lugar'}</button>` : ''}<button class="btn ghost" data-act="brundo" data-id="${esc(pid)}">Desfazer sorteio</button>` : ''}</div>`;
   return out;
 }
-function inscSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, g = goingRec(pid, S.me), st = g ? insSt(pid, S.me) : '', names = catNames(p), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas;
-  const pay = `<p class="note" style="margin:0">${ev.fee ? `Inscrição: <b>${esc(ev.fee)}</b>. ` : ''}Combine o pagamento com o organizador. Sua vaga é confirmada quando ele aprovar a inscrição.</p>${wa ? `<button type="button" class="btn wa" data-act="inscwa" data-id="${esc(pid)}">Falar com ${esc(first(org))} no WhatsApp</button>` : ''}`;
-  $('#sbox').innerHTML = `<div class="grab"></div><h2>Inscrição</h2><p class="sub">${esc(ev.name)}</p>` + (g
-    ? `<div class="mine" style="display:grid;gap:6px"><span>Situação: ${st === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : st === 'no' ? '<span class="pill no">Recusada</span>' : '<span class="pill wait">Aguardando aprovação</span>'}</span>${(g.cats || []).length ? `<span>Categoria: <b>${esc(g.cats.join(', '))}</b></span>` : ''}</div>
-      ${st === 'ok' ? '<p class="note" style="margin:0">Inscrição confirmada. Bom torneio! 🎾 Para cancelar, fale com o organizador.</p>' : st === 'no' ? '<p class="note" style="margin:0">O organizador recusou esta inscrição. Fale com ele se achar que foi engano.</p>' + (wa ? `<button type="button" class="btn wa" data-act="inscwa" data-id="${esc(pid)}">Falar com ${esc(first(org))} no WhatsApp</button>` : '') : pay}
-      ${st !== 'ok' ? `<button type="button" class="btn ghost" data-act="inscdel" data-id="${esc(pid)}">Cancelar meu pedido</button>` : ''}`
-    : `<form id="insf" class="form" style="padding:0" data-post="${esc(pid)}">${full ? '<p class="note" style="margin:0">As vagas confirmadas acabaram. Seu pedido entra na lista de espera.</p>' : ''}
-      ${names.length ? `<b>Em qual categoria você vai jogar?</b>${names.map(n => `<label class="ckl"><input type="checkbox" name="cat" value="${esc(n)}">${esc(n)}</label>`).join('')}` : ''}
-      ${pay}<div class="two"><button type="button" class="btn ghost" data-act="sclose2">Cancelar</button><button class="btn">Enviar inscrição</button></div><p class="msg"></p></form>`); }); }
-function aprSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p) return; const ord = {wait: 0, ok: 1, no: 2};
-  const l = goingOf(pid).filter(g => !isBlocked(g.user)).sort((a, b) => (ord[insSt(pid, a.user)] - ord[insSt(pid, b.user)]) || (a.created - b.created));
+function renderDup() {
+  const f = $('#insf'), box = $('#dupbox'); if (!f || !box) return; const cat = S.insCat || '', dup = isDup(cat); box.hidden = !dup; if (!dup) return;
+  const sel = $('#dupsel'), inp = f.elements.dq, ol = $('#duplist');
+  sel.innerHTML = S.dupWith ? `<div class="wchips"><span class="wchip">${av(S.dupWith, 26)}${esc(nm(S.dupWith))}<button type="button" data-act="duprm" aria-label="Tirar">✕</button></span></div>` : '';
+  inp.hidden = !!S.dupWith; const q = S.dupWith ? '' : inp.value.trim();
+  if (!q) { ol.hidden = true; ol.innerHTML = ''; loadImgs(sel); return; }
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = norm(q);
+  const l = people().filter(u => u !== S.me && (norm(nm(u)).split(/\s+/).some(w => w.startsWith(nq)) || (nq.length > 2 && norm(nm(u)).includes(nq)))).sort((a, b) => (isFol(b) - isFol(a)) || nm(a).localeCompare(nm(b), 'pt-BR')).slice(0, 8);
+  const hl = n => { const i = norm(n).indexOf(nq); return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + nq.length)) + '</mark>' + esc(n.slice(i + nq.length)); };
+  ol.hidden = false; ol.innerHTML = l.length ? l.map(u => `<button type="button" class="row" data-act="dupadd" data-uid="${esc(u)}">${av(u, 36)}<span class="who"><b>${hl(nm(u))}</b><small>${esc(sub2(u) || 'Jogador do app')}</small></span></button>`).join('') : '<p class="note" style="margin:8px">Ninguém com esse nome no app. Seu parceiro precisa criar a conta primeiro.</p>';
+  loadImgs(sel); loadImgs(ol);
+}
+const stPill = s => s === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : s === 'no' ? '<span class="pill no">Recusada</span>' : s === 'partner' ? '<span class="pill wait">Aguardando parceiro</span>' : '<span class="pill wait">Aguardando aprovação</span>';
+function inscSheet(pid) { S.dupWith = null; S.insCat = ''; openS(() => { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return; const ev = p.event, mine = myEntries(pid), inv = dupInvites().filter(x => x.pid === pid), org = p.author, wa = waLink(prof(org).whats), full = ev.vagas > 0 && insCount(pid, 'ok') >= ev.vagas, past = dLeft(evEnd(ev)) < 0;
+  const names = catNames(p).filter(n => !mine.some(e => sameCat(e.cat, n) && e.pst !== 'no'));
+  const pay = `<p class="note" style="margin:0">${ev.fee ? `Inscrição: <b>${esc(ev.fee)}</b>. ` : ''}Combine o pagamento com o organizador. A vaga é confirmada quando ele aprovar.</p>${wa ? `<button type="button" class="btn wa" data-act="inscwa" data-id="${esc(pid)}">Falar com ${esc(first(org))} no WhatsApp</button>` : ''}`;
+  $('#sbox').innerHTML = `<div class="grab"></div><h2>Inscrição</h2><p class="sub">${esc(ev.name)}</p>
+  ${inv.map(x => `<div class="invc"><span style="display:flex;gap:10px;align-items:center">${av(x.from, 40)}<span><b>${esc(nm(x.from))}</b> te inscreveu como dupla em <b>${esc(x.cat)}</b>.</span></span><small style="color:var(--soft)">Confirme para a inscrição da dupla ir para o organizador.</small><div class="two"><button class="btn ghost" data-act="dupno" data-id="${esc(pid)}" data-uid="${esc(x.from)}" data-f="${esc(x.cat)}">Recusar</button><button class="btn" data-act="dupok" data-id="${esc(pid)}" data-uid="${esc(x.from)}" data-f="${esc(x.cat)}">Confirmar dupla ✓</button></div></div>`).join('')}
+  ${mine.filter(e => !(e.st === 'partner' && e.pst === 'wait' && e.users[1] === S.me)).length ? `<div><b>Suas inscrições</b>${mine.filter(e => !(e.st === 'partner' && e.pst === 'wait' && e.users[1] === S.me)).map(e => `<div class="entry">${entAv(e, 36)}<span class="who"><b>${esc(e.cat || 'Inscrição')}</b><small>${esc(e.dup ? e.users.map(u => u === S.me ? 'Você' : nm(u)).join(' + ') : 'Simples')}</small><span style="display:block;margin-top:4px">${e.pst === 'no' ? '<span class="pill no">Parceiro recusou</span>' : e.st === 'partner' ? `<span class="pill wait">Esperando ${esc(first(e.users[1]))} confirmar</span>` : stPill(e.st)}</span></span>${e.st !== 'ok' ? `<button class="ib" data-act="insccat" data-id="${esc(pid)}" data-f="${esc(e.cat)}" aria-label="Cancelar">✕</button>` : ''}</div>`).join('')}</div>` : ''}
+  ${mine.some(e => e.st === 'partner' && e.users[0] === S.me && e.pst === 'wait') ? mine.filter(e => e.st === 'partner' && e.users[0] === S.me && e.pst === 'wait').map(e => `<button class="btn wa" data-act="dupwa" data-id="${esc(pid)}" data-uid="${esc(e.users[1])}" data-f="${esc(e.cat)}">Avisar ${esc(first(e.users[1]))} no WhatsApp</button>`).join('') : ''}
+  ${past || !names.length ? (mine.length ? pay : '<p class="note">Inscrições encerradas.</p>') : `<form id="insf" class="form" style="padding:0" data-post="${esc(pid)}"><b>${mine.length ? 'Nova inscrição' : 'Em qual categoria você vai jogar?'}</b>${full ? '<p class="note" style="margin:0">As vagas confirmadas acabaram. Seu pedido entra na lista de espera.</p>' : ''}
+      <select name="icat" aria-label="Categoria"><option value="">Escolha a categoria</option>${names.map(n => `<option${sameCat(n, S.insCat) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <div id="dupbox" hidden><label class="l" for="dupq">Seu parceiro de dupla</label><div id="dupsel"></div><input type="search" id="dupq" name="dq" autocomplete="off" maxlength="40" placeholder="Digite o nome do parceiro"><div class="olist" id="duplist" hidden></div><small style="color:var(--soft)">Ele recebe o pedido no app e precisa confirmar. Depois disso a inscrição da dupla vai para o organizador.</small></div>
+      ${pay}<div class="two"><button type="button" class="btn ghost" data-act="sclose2">Fechar</button><button class="btn">Enviar inscrição</button></div><p class="msg"></p></form>`}`; renderDup(); }); }
+function aprSheet(pid) { openS(() => { const p = S.posts.find(x => x.id === pid); if (!p) return; const ord = {wait: 0, ok: 1, no: 2, partner: 3}, all = entriesOf(pid).sort((a, b) => (ord[a.st] - ord[b.st]) || String(a.cat).localeCompare(String(b.cat)) || (a.created - b.created));
+  const row = e => { const s = e.st, wa = waLink(prof(e.users[0]).whats); return `<div class="insrow">${entAv(e, 40)}<div><b>${esc(e.dup ? e.users.map(nm).join(' / ') : nm(e.users[0]))}</b><small style="display:block;color:var(--soft)">${esc([e.cat || 'Sem categoria escolhida', 'pediu ' + ago(e.created)].join(' · '))}</small>
+    <div class="acts2">${s === 'partner' ? `<span class="pill wait">${e.pst === 'no' ? 'Parceiro recusou' : 'Esperando o parceiro confirmar'}</span>` : stPill(s)}</div>
+    ${s === 'partner' ? '' : `<div class="acts2">${s !== 'ok' ? `<button class="btn sm" data-act="apr" data-id="${esc(pid)}" data-f="${esc(e.k)}">Aprovar (pago)</button>` : ''}${s === 'wait' ? `<button class="btn sm ghost" data-act="aprno" data-id="${esc(pid)}" data-f="${esc(e.k)}">Recusar</button>` : ''}${s !== 'wait' ? `<button class="btn sm ghost" data-act="aprundo" data-id="${esc(pid)}" data-f="${esc(e.k)}">Voltar para aguardando</button>` : ''}${wa && s === 'wait' ? `<button class="btn sm wa" data-act="aprwa" data-id="${esc(pid)}" data-uid="${esc(e.users[0])}">Cobrar no WhatsApp</button>` : ''}</div>`}</div></div>`; };
   $('#sbox').innerHTML = `<div class="grab"></div><h2>Inscrições</h2><p class="sub">${esc(p.event.name)} · ${insCount(pid, 'ok')} aprovadas · ${insCount(pid, 'wait')} aguardando</p>
-  <p class="note" style="margin:0">Aprove depois de receber o pagamento. Quem você aprova entra sozinho na chave da categoria que escolheu (se ela ainda não foi sorteada).</p>
-  <div>${l.length ? l.map(g => { const s = insSt(pid, g.user), wa = waLink(prof(g.user).whats); return `<div class="insrow">${av(g.user, 44)}<div><button class="who" data-act="prof" data-uid="${esc(g.user)}"><b>${esc(nm(g.user))}</b><small>${esc([(g.cats || []).join(', ') || 'Sem categoria escolhida', 'pediu ' + ago(g.created)].join(' · '))}</small></button>
-    <div class="acts2">${s === 'ok' ? '<span class="pill ok">Aprovada ✓</span>' : s === 'no' ? '<span class="pill no">Recusada</span>' : '<span class="pill wait">Aguardando</span>'}</div>
-    <div class="acts2">${s !== 'ok' ? `<button class="btn sm" data-act="apr" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Aprovar (pago)</button>` : ''}${s === 'wait' ? `<button class="btn sm ghost" data-act="aprno" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Recusar</button>` : ''}${s !== 'wait' ? `<button class="btn sm ghost" data-act="aprundo" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Voltar para aguardando</button>` : ''}${wa && s === 'wait' ? `<button class="btn sm wa" data-act="aprwa" data-id="${esc(pid)}" data-uid="${esc(g.user)}">Cobrar no WhatsApp</button>` : ''}</div></div></div>`; }).join('') : '<p class="note">Ninguém pediu inscrição ainda. Quem tocar em <b>Inscrever-se</b> no torneio aparece aqui.</p>'}</div>`; }); }
+  <p class="note" style="margin:0">Aprove depois de receber o pagamento. Quem você aprova entra sozinho na chave da categoria escolhida (se ela ainda não foi sorteada). Duplas só aparecem para aprovar depois que o parceiro confirma.</p>
+  <div>${all.length ? all.map(row).join('') : '<p class="note">Ninguém pediu inscrição ainda. Quem tocar em <b>Inscrever-se</b> no torneio aparece aqui.</p>'}</div>`; }); }
 function pubView() { const P = S.pub;
   if (P.st === 'loading') return '<p class="note">Carregando as chaves…</p>';
   if (P.st !== 'ok') return `<div class="empty"><img src="logo-512.png" alt="" style="width:120px;margin:28px auto 4px;display:block"><h2>Chaves não encontradas</h2><p>O link pode estar errado ou o torneio foi removido.</p><button class="btn" data-act="publogin">Entrar no Altri Tennis</button></div>`;
@@ -1010,7 +1078,9 @@ function activity() {
     ...S.likes.filter(l => my.has(l.post) && l.user !== S.me).map(l => ({t: l.created, u: l.user, x: l.post.startsWith('m_') ? 'curtiu seu resultado.' : 'curtiu sua publicação.', id: l.post})),
     ...S.comments.filter(c => my.has(c.post) && c.author !== S.me).map(c => ({t: c.created, u: c.author, x: 'comentou: ' + c.text.slice(0, 80), id: c.post})),
     ...S.follows.filter(f => f.to === S.me).map(f => ({t: f.created, u: f.from, x: 'começou a seguir você.'})),
-    ...S.going.filter(g => my.has(g.post) && g.user !== S.me).map(g => ({t: g.created, u: g.user, x: 'pediu inscrição no seu torneio.', id: g.post})),
+    ...S.going.filter(g => my.has(g.post) && g.user !== S.me && (g.cats || []).length + (Object.keys(g.dec || {}).length ? 0 : 1)).map(g => ({t: g.created, u: g.user, x: 'pediu inscrição no seu torneio.', id: g.post})),
+    ...dupInvites().map(x => ({t: x.at, u: x.from, x: `te inscreveu como dupla em ${x.cat}. Toque para confirmar.`, id: x.pid})),
+    ...S.going.filter(g => g.user !== S.me).flatMap(g => Object.entries(g.at || {}).filter(([c]) => { const mine = goingRec(g.post, S.me); return mine && (mine.pairs || {})[c] === g.user && ((g.pairs || {})[c] === S.me || (g.dec || {})[c] === S.me); }).map(([c, ts]) => ({t: ts, u: g.user, x: (g.dec || {})[c] === S.me ? `recusou ser sua dupla em ${c}.` : `confirmou a dupla com você em ${c}. ✓`, id: g.post}))),
     ...S.brackets.flatMap(b => { const a = (b.apr || {})[S.me]; return a && a.by && a.by !== S.me ? [{t: a.at, u: a.by, x: a.s === 'ok' ? 'aprovou sua inscrição no torneio. 🎾' : 'recusou sua inscrição no torneio.', id: b.id}] : []; }),
     ...S.matches.filter(m => m.a === S.me && m.status !== 'pending').map(m => ({t: m.confirmedAt || m.created, u: m.b, x: m.status === 'ok' ? 'confirmou o placar do jogo de vocês.' : 'contestou o placar lançado.'})),
     ...S.bookings.filter(b => b.user === S.me).flatMap(b => Object.entries(b.conf || {}).filter(([u, x]) => x && x.at).map(([u, x]) => ({t: x.at, u, x: x.s === 'ok' ? `confirmou o jogo de ${dayWord(b.date).toLowerCase()} às ${b.time}. ✓` : `não vai poder jogar ${dayWord(b.date).toLowerCase()} às ${b.time}.`}))),
@@ -1104,8 +1174,8 @@ const lmsg = (e, ok) => { const m = $('#lmsg'); if (m) m.textContent = ok || AUT
 const lfVals = () => { const f = $('#lf'); return f ? [f.elements.email.value.trim(), f.elements.pass.value] : ['', '']; };
 
 /* ---------- moldura ---------- */
-const actCount = () => pendingForMe().length + invPending().length + [...S.bookings.filter(b => b.user === S.me).flatMap(b => Object.values(b.conf || {}).map(x => ({created: x && x.at})))].filter(x => (x.created || 0) > S.seen).length + [...S.likes.filter(l => l.user !== S.me && (S.posts.some(p => p.id === l.post && p.author === S.me))), ...S.comments.filter(c => c.author !== S.me && S.posts.some(p => p.id === c.post && p.author === S.me)), ...S.follows.filter(f => f.to === S.me)].filter(x => (x.created || 0) > S.seen).length;
-const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', draw: 'Chaves', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
+const actCount = () => pendingForMe().length + invPending().length + dupInvites().length + [...S.bookings.filter(b => b.user === S.me).flatMap(b => Object.values(b.conf || {}).map(x => ({created: x && x.at})))].filter(x => (x.created || 0) > S.seen).length + [...S.likes.filter(l => l.user !== S.me && (S.posts.some(p => p.id === l.post && p.author === S.me))), ...S.comments.filter(c => c.author !== S.me && S.posts.some(p => p.id === c.post && p.author === S.me)), ...S.follows.filter(f => f.to === S.me)].filter(x => (x.created || 0) > S.seen).length;
+const TITLES = {prof: '', fol: '', post: 'Publicação', act: 'Atividade', court: 'Quadra', panel: 'Painel', explore: 'Explorar', ads: 'Classificados', ad: 'Anúncio', draw: 'Chaves', album: 'Álbum', torneios: 'Torneios', quadras: 'Quadras', ranking: 'Ranking'};
 function header() {
   const r = S.route;
   if (!S.me) return `<span class="logo"><img src="logo-512.png" alt="">ALTRI<i>TENNIS</i></span>`;
@@ -1126,7 +1196,7 @@ function render() {
   const cars = [...document.querySelectorAll('.car')].map(c => [c.dataset.id, c.scrollLeft]), dd = document.querySelector('.days'), dx = dd ? dd.scrollLeft : 0;
   const r = S.route;
   $('#main').innerHTML = !S.me && S.pub ? pubView() : !S.me ? (S.status === 'login' ? (CONFIG_OK ? login() : setup()) : '<p class="note">Carregando…</p>') : r.t === 'home' ? home() : r.t === 'torneios' ? torneios() : r.t === 'quadras' ? quadras() : r.t === 'ranking' ? ranking() : r.t === 'explore' ? explore() : r.t === 'act' ? activity() : r.t === 'prof' ? profile(r.uid) : r.t === 'fol' ? folList(r.uid, r.m) : r.t === 'court' ? courtView(r.id) : r.t === 'panel' ? panel() :
-    r.t === 'draw' ? drawView(r.id) : r.t === 'ads' ? adsView() : r.t === 'ad' ? adView(r.id) :
+    r.t === 'album' ? albumView(r.id) : r.t === 'draw' ? drawView(r.id) : r.t === 'ads' ? adsView() : r.t === 'ad' ? adView(r.id) :
     r.t === 'post' ? ((p => p ? postCard(p) : '<p class="note">Esta publicação foi removida.</p>')(S.posts.find(p => p.id === r.id))) : '';
   for (const [k, vals] of keep) { const f = [...document.querySelectorAll('#main form')].find(x => fk(x) === k); if (f) { vals.forEach(([n, v]) => { if (f.elements[n]) f.elements[n].value = v; }); if (ak && ak[0] === k && f.elements[ak[1]]) f.elements[ak[1]].focus({preventScroll: true}); } }
   const sf = $('#sf'); if (sf && !keep.some(k => k[0] === 'sf')) sf.elements.q.value = S.q;
@@ -1178,7 +1248,16 @@ function kindsSheet() { openS(() => { $('#sbox').innerHTML = `<div class="grab">
   <button data-act="newad"><span class="e">🛒</span><span><b>Anunciar nos classificados</b><small>Raquete, tênis, bolas, roupas…</small></span></button>
   <button data-act="qlist"><span class="e">📅</span><span><b>Marcar quadra</b><small>Escolha a quadra e o horário</small></span></button>
   ${canEv() ? '<button data-act="newtorneio"><span class="e">🏆</span><span><b>Divulgar torneio</b><small>Data, local, categorias e inscrição</small></span></button>' : ''}</div>`; }); }
-function openFoto() { if (!need()) return; S.files = []; $('#pform').reset(); $('#pthumbs').innerHTML = ''; $('#ppick').textContent = 'Escolher fotos (até 5)'; showSheet('psheet'); }
+const albumTours = () => S.posts.filter(p => isEv(p) && dLeft(evEnd(p.event)) >= -45 && dLeft(p.event.date) <= 30).sort((a, b) => Math.abs(dLeft(a.event.date)) - Math.abs(dLeft(b.event.date)));
+function openFoto(pre) { if (!need()) return; S.files = []; $('#pform').reset(); $('#pthumbs').innerHTML = ''; $('#ppick').textContent = 'Escolher fotos (até 5)';
+  const ts = albumTours(), sel = $('#ptour'); sel.innerHTML = '<option value="">Nenhum torneio</option>' + ts.map(p => `<option value="${esc(p.id)}">${esc(p.event.name)} · ${esc(fdate(p.event.date))}</option>`).join(''); if (pre) sel.value = pre; $('#ptourw').hidden = !ts.length; showSheet('psheet'); }
+const albumOf = pid => S.posts.filter(p => p.kind === 'foto' && p.tour === pid && !isBlocked(p.author) && imgsOf(p).length).sort((a, b) => b.created - a.created);
+function albumBar(p) { const n = albumOf(p.id).length, live = dLeft(p.event.date) <= 1 && dLeft(evEnd(p.event)) >= -45; if (!n && !live) return '';
+  return `<button class="seekb" data-act="album" data-id="${esc(p.id)}">📸 <span><b>Álbum do torneio</b> · ${n ? n + (n === 1 ? ' publicação' : ' publicações') : 'poste as primeiras fotos'}</span><span class="ar">›</span></button>`; }
+function albumView(pid) { const p = S.posts.find(x => x.id === pid); if (!p || !isEv(p)) return '<p class="note">Este torneio foi removido.</p>'; const l = albumOf(pid), nf = l.reduce((s, x) => s + imgsOf(x).length, 0);
+  return `<div class="ahead"><h2>📸 ${esc(p.event.name)}</h2><p>${l.length ? `${nf} ${nf === 1 ? 'foto' : 'fotos'} de ${[...new Set(l.map(x => x.author))].length} ${[...new Set(l.map(x => x.author))].length === 1 ? 'pessoa' : 'pessoas'}` : 'Ainda sem fotos'}</p></div>
+  <div class="pbtns"><button class="btn" data-act="albumadd" data-id="${esc(pid)}">+ Postar fotos no álbum</button></div>
+  ${l.length ? `<div class="grid">${l.map(tile).join('')}</div>` : '<p class="note">Ao postar uma foto, escolha este torneio em "Fotos de torneio?" e ela aparece aqui.</p>'}`; }
 function openMatch(opp) { if (!need()) return; const f = $('#mform'); f.reset(); f.elements.date.value = dayKey(); S.mOpp = opp || null;
   f.elements.court.innerHTML = '<option value="">Outro lugar</option>' + S.courts.map(c => `<option value="${esc(c.id)}">${esc(c.name + ' · ' + (c.condo || ''))}</option>`).join('');
   $('#moppbox').innerHTML = `<div id="oppsel"></div><input type="search" name="oq" placeholder="Contra quem você jogou? Digite o nome" autocomplete="off"><div class="olist" id="olist" hidden></div>`; renderOpp(); showSheet('msheet'); }
@@ -1352,6 +1431,12 @@ document.addEventListener('click', async e => {
     case 'draw': if (inSheet) closeSheet(inSheet); S.brq = ''; S.brCat = null; go({t: 'draw', id}); break;
     case 'brcat': S.brCat = t.dataset.f; S.brq = ''; render(); break;
     case 'brfull': S.brFull = !S.brFull; render(); break;
+    case 'album': if (S.route.t !== 'album' || S.route.id !== id) go({t: 'album', id}); break;
+    case 'albumadd': openFoto(id); break;
+    case 'spedit': spSheet(id); break;
+    case 'splink': { const P0 = S.posts.find(x => x.id === id), sp = ((P0 && P0.event.sponsors) || (S.pub && S.pub.d && S.pub.d.ev && S.pub.d.ev.sponsors) || (brOf(id) && brOf(id).ev && brOf(id).ev.sponsors) || [])[Number(t.dataset.i)]; if (sp) spGo(sp); break; }
+    case 'spdel': { const P0 = S.posts.find(x => x.id === id); if (!P0 || P0.author !== S.me) break; const sp = (P0.event.sponsors || []).filter((_, i) => i !== Number(t.dataset.i));
+      try { await S.db.doc('posts/' + id).update({event: Object.assign({}, P0.event, {sponsors: sp})}); if (brOf(id)) mutBr(id, () => {}); toast('Patrocinador retirado'); } catch (er) { toast(errMsg(er, 'Não foi possível salvar.')); } break; }
     case 'br3p': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id, on = c0.third === false; await mutBr(id, cs => { const c = cs.find(x => x.id === cid); if (on) delete c.third; else c.third = false; brClean(c); }, on ? 'Disputa de 3º lugar incluída' : 'Disputa de 3º lugar retirada'); break; }
     case 'publogin': S.pub = null; try { history.replaceState(null, '', location.pathname); } catch (er) {} S.deepLink = ''; render(); break;
     case 'brlink': { const u = APP_URL + '#chaves-' + id; try { await navigator.clipboard.writeText(u); toast('Link copiado! Quem abrir vê as chaves, mesmo sem conta.'); } catch (er) { prompt('Copie o link:', u); } break; }
@@ -1359,9 +1444,10 @@ document.addEventListener('click', async e => {
     case 'brren': brCatSheet(id, true); break;
     case 'brsug': { const i = $('#brcf') && $('#brcf').elements.name; if (i) i.value = t.dataset.f; break; }
     case 'brpick': { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0]; if (!c0) break; const cid = c0.id;
-      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (c.players.some(x => x.u === uid)) return false; c.players.push({n: nm(uid), u: uid}); })) { S.brq = ''; const f = $('#brf'); if (f) f.elements.q.value = ''; render(); } break; }
+      const e0 = entriesOf(pid).find(x => x.k === t.dataset.f); if (!e0) break;
+      if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (inPlayers(c, e0)) return false; c.players.push(entPlayer(e0)); })) { S.brq = ''; const f = $('#brf'); if (f) f.elements.q.value = ''; render(); } break; }
     case 'brgoing': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id;
-      await mutBr(id, cs => { const c = cs.find(x => x.id === cid); approvedFor(id, c).forEach(u => c.players.push({n: nm(u), u})); }, 'Aprovados colocados na chave'); break; }
+      await mutBr(id, cs => { const c = cs.find(x => x.id === cid); approvedFor(id, c).forEach(e => c.players.push(entPlayer(e))); }, 'Aprovados colocados na chave'); break; }
     case 'brseed': { const c0 = brCats(id).find(x => x.id === S.brCat) || brCats(id)[0]; if (!c0) break; const cid = c0.id, i = Number(t.dataset.i);
       await mutBr(id, cs => { const c = cs.find(x => x.id === cid), p0 = c.players[i]; if (!p0) return false;
         if (p0.seed) { const s = p0.seed; delete p0.seed; c.players.forEach(x => { if (x.seed > s) x.seed--; }); }
@@ -1410,14 +1496,24 @@ document.addEventListener('click', async e => {
     case 'bkadd': { const f = $('#bform'); if (!f) break; if (!S.bkWith.includes(uid)) S.bkWith.push(uid); f.elements.wq.value = ''; renderBkWith(); if (!f.elements.wq.hidden) f.elements.wq.focus(); break; }
     case 'bkrm': S.bkWith = (S.bkWith || []).filter(x => x !== uid); renderBkWith(); break;
     case 'inscdel': try { await S.db.doc('going/' + key(id + '__' + S.me)).delete(); closeSheet($('#ssheet')); toast('Pedido de inscrição cancelado'); } catch (er) { toast(errMsg(er, 'Não foi possível cancelar.')); } break;
-    case 'inscwa': { const p = S.posts.find(x => x.id === id); if (p) openWa(`Oi! Pedi inscrição no ${p.event.name} pelo Altri Tennis${(goingRec(id, S.me) || {}).cats && goingRec(id, S.me).cats.length ? ' (' + goingRec(id, S.me).cats.join(', ') + ')' : ''}. Como faço o pagamento?`, prof(p.author).whats); break; }
+    case 'inscwa': { const p = S.posts.find(x => x.id === id), cs = myEntries(id).map(e => e.cat).filter(Boolean); if (p) openWa(`Oi! Pedi inscrição no ${p.event.name} pelo Altri Tennis${cs.length ? ' (' + cs.join(', ') + ')' : ''}. Como faço o pagamento?`, prof(p.author).whats); break; }
     case 'aprlist': aprSheet(id); break;
     case 'aprwa': { const p = S.posts.find(x => x.id === id); if (p) openWa(`Oi, ${first(uid)}! Recebi seu pedido de inscrição no ${p.event.name}${p.event.fee ? ' (' + p.event.fee + ')' : ''}. Assim que o pagamento cair, eu aprovo no app.`, prof(uid).whats); break; }
-    case 'apr': { const g0 = goingRec(id, uid), names = (g0 && g0.cats) || []; let added = [];
-      await mutBr(id, (cs, apr) => { apr[uid] = {s: 'ok', at: Date.now(), by: S.me}; cs.forEach(c => { if (!c.draw && names.some(n => n.toLowerCase() === c.name.toLowerCase()) && !c.players.some(x => x.u === uid)) { c.players.push({n: nm(uid), u: uid}); added.push(c.name); } }); },
-        `${first(uid)} aprovado` + (added.length ? ' e colocado na chave' : '')); break; }
-    case 'aprno': await mutBr(id, (cs, apr) => { apr[uid] = {s: 'no', at: Date.now(), by: S.me}; dropFromOpen(cs, uid); }, 'Inscrição recusada'); break;
-    case 'aprundo': await mutBr(id, (cs, apr) => { delete apr[uid]; dropFromOpen(cs, uid); }, 'Voltou para aguardando'); break;
+    case 'apr': case 'aprno': case 'aprundo': { const e0 = entriesOf(id).find(x => x.k === t.dataset.f); if (!e0) break; let added = 0;
+      await mutBr(id, (cs, apr) => { if (!e0.dup && apr[e0.users[0]]) delete apr[e0.users[0]];
+        if (a === 'apr') { apr[e0.k] = {s: 'ok', at: Date.now(), by: S.me}; cs.forEach(c => { if (!c.draw && e0.cat && sameCat(c.name, e0.cat) && !inPlayers(c, e0)) { c.players.push(entPlayer(e0)); added++; } }); }
+        else { if (a === 'aprno') apr[e0.k] = {s: 'no', at: Date.now(), by: S.me}; else delete apr[e0.k]; dropFromOpen(cs, e0); } },
+        a === 'apr' ? `${e0.dup ? 'Dupla aprovada' : first(e0.users[0]) + ' aprovado'}${added ? ' e colocada na chave' : ''}` : a === 'aprno' ? 'Inscrição recusada' : 'Voltou para aguardando'); break; }
+    case 'dupadd': S.dupWith = uid; { const f = $('#insf'); if (f) f.elements.dq.value = ''; } renderDup(); break;
+    case 'duprm': S.dupWith = null; renderDup(); { const f = $('#insf'); if (f) f.elements.dq.focus(); } break;
+    case 'dupok': case 'dupno': { const c = t.dataset.f, g = goingRec(id, S.me) || {}, now = Date.now(), cats = (g.cats || []).filter(x => !sameCat(x, c)), pairs = Object.assign({}, g.pairs || {}), dec = Object.assign({}, g.dec || {}), at = Object.assign({}, g.at || {});
+      if (a === 'dupok') { cats.push(c); pairs[c] = uid; delete dec[c]; } else { dec[c] = uid; delete pairs[c]; } at[c] = now;
+      try { await S.db.doc('going/' + key(id + '__' + S.me)).set({post: id, user: S.me, cats, pairs, dec, inv: g.inv || {}, at, created: g.created || now}); toast(a === 'dupok' ? `Dupla confirmada! A inscrição foi para o organizador.` : `Avisamos ${first(uid)} que você não vai jogar com ele.`); }
+      catch (er) { toast(errMsg(er, 'Não deu certo. Confira se as regras novas do Firebase foram publicadas.')); } break; }
+    case 'dupwa': { const p = S.posts.find(x => x.id === id); if (p) openWa(`Oi, ${first(uid)}! Te inscrevi como minha dupla em ${t.dataset.f} no ${p.event.name}. 🎾\nConfirma no Altri Tennis: ${APP_URL}#post-${id}`, prof(uid).whats); break; }
+    case 'insccat': { const c = t.dataset.f, g = goingRec(id, S.me); if (!g) break; const cats = (g.cats || []).filter(x => !sameCat(x, c)), pairs = Object.assign({}, g.pairs || {}); delete pairs[c];
+      try { if (!cats.length && !Object.keys(g.dec || {}).length) await S.db.doc('going/' + key(id + '__' + S.me)).delete(); else { const {id: _gid, ...rest} = g; await S.db.doc('going/' + key(id + '__' + S.me)).set(Object.assign(rest, {cats, pairs})); } toast('Inscrição cancelada'); }
+      catch (er) { toast(errMsg(er, 'Não foi possível cancelar.')); } break; }
     case 'going': if (need()) inscSheet(id); break;
     case 'follow': if (need()) toggle('follows', S.me + '__' + uid, isFol(uid), {from: S.me, to: uid, created: Date.now()}); break;
     case 'share': { if (id.startsWith('m_')) { const m = findItem(id); if (m) openWa(`🎾 ${nm(m.winner)} venceu ${nm(loserOf(m))} por ${scoreTxt(m, m.winner)}\nRanking no Altri Tennis: ${APP_URL}`); } else { const p = S.posts.find(x => x.id === id); if (p) sharePost(p); } break; }
@@ -1452,11 +1548,13 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('keydown', e => { if ($('#story').hidden) return; if (e.key === 'ArrowRight') nextStory(); else if (e.key === 'ArrowLeft') prevStory(); else if (e.key === 'Escape') closeStory(); });
-document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (f.id === 'brf') { S.brq = e.target.value; render(); } if (f.id === 'bform' && (e.target.name === 'wq' || e.target.name === 'need')) renderBkWith(); if (e.target.name === 'oq') renderOpp(); });
+document.addEventListener('input', e => { const f = e.target.form; if (!f) return; if (f.id === 'sf') { S.q = e.target.value; render(); } if (f.id === 'cqf') { S.cq = e.target.value; render(); } if (f.id === 'adsf') { S.adq = e.target.value; render(); } if (f.id === 'brf') { S.brq = e.target.value; render(); } if (f.id === 'bform' && (e.target.name === 'wq' || e.target.name === 'need')) renderBkWith(); if (f.id === 'insf' && e.target.name === 'dq') renderDup(); if (e.target.name === 'oq') renderOpp(); });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'pfile') { const fs = [...el.files].slice(0, 5); S.files = fs; $('#pthumbs').innerHTML = fs.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); $('#ppick').textContent = fs.length ? fs.length + (fs.length === 1 ? ' foto escolhida' : ' fotos escolhidas') + ' · toque para trocar' : 'Escolher fotos (até 5)'; }
   if (el.form && el.form.id === 'bform' && el.name === 'need') renderBkWith();
+  if (el.form && el.form.id === 'insf' && el.name === 'icat') { S.insCat = el.value; if (!isDup(el.value)) S.dupWith = null; renderDup(); }
+  if (el.id === 'spfile' && el.files[0]) { try { S.spLogo = await logoDataUrl(el.files[0]); $('#splogo').innerHTML = `<img src="${S.spLogo}" style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px">`; $('#splogot').textContent = 'Logo escolhido · toque para trocar'; } catch (er) { toast('Não foi possível ler essa imagem.'); } }
   if (el.id === 'tpdf') { const fl = el.files[0], er = fl ? pdfOk(fl) : ''; if (er) { toast(er); el.value = ''; S.tPdf = null; } else S.tPdf = fl || null;
     $('#tpdftxt').textContent = S.tPdf ? S.tPdf.name : 'Regulamento em PDF (opcional)'; $('#tpdfsub').textContent = S.tPdf ? kb(S.tPdf.size) + ' · toque para trocar' : 'Toque para escolher o arquivo (até 8 MB)'; }
   if (el.id === 'rpdf' && el.files[0]) { const fl = el.files[0], er = pdfOk(fl), p = S.posts.find(x => x.id === S.rpdfPost); el.value = ''; if (er) { toast(er); return; } if (!p || p.author !== S.me) return;
@@ -1477,7 +1575,7 @@ document.addEventListener('submit', async e => {
   try {
     if (f.id === 'pform') { if (!S.files.length) return msg('Escolha pelo menos uma foto.'); busy(true); const imgs = [];
       for (let i = 0; i < S.files.length; i++) { msg(`Enviando foto ${i + 1} de ${S.files.length}…`); imgs.push(await upload(S.files[i])); }
-      await S.db.collection('posts').add({author: S.me, kind: 'foto', imgs, caption: v('caption'), created: Date.now()}); closeSheet($('#psheet')); tab('home'); toast('Publicado!'); }
+      const tour = v('tour'); await S.db.collection('posts').add(Object.assign({author: S.me, kind: 'foto', imgs, caption: v('caption'), created: Date.now()}, tour ? {tour} : {})); closeSheet($('#psheet')); if (tour) { S.stack = []; go({t: 'album', id: tour}); toast('Publicado no álbum do torneio!'); } else { tab('home'); toast('Publicado!'); } }
     else if (f.id === 'mform') { if (!S.mOpp) return msg('Escolha contra quem você jogou.');
       const s1 = [], s2 = []; for (const i of [1, 2, 3]) { const x = v('a' + i), y = v('b' + i); if (x === '' && y === '') continue; if (x === '' || y === '') return msg(`Complete o placar do ${i}º set.`); const nx = Number(x), ny = Number(y); if (!(nx >= 0 && ny >= 0 && nx <= 20 && ny <= 20) || nx === ny) return msg(`O ${i}º set não pode terminar empatado.`); s1.push(nx); s2.push(ny); }
       if (!s1.length) return msg('Digite o placar de pelo menos um set.');
@@ -1485,17 +1583,29 @@ document.addEventListener('submit', async e => {
       if (!v('date') || v('date') > dayKey()) return msg('Confira a data do jogo.');
       busy(true); await S.db.collection('matches').add({a: S.me, b: S.mOpp, by: S.me, winner: wa > wb ? S.me : S.mOpp, s1, s2, date: v('date'), court: v('court'), status: 'pending', created: Date.now()});
       closeSheet($('#msheet')); toast(`Enviado! Vale no ranking quando ${first(S.mOpp)} confirmar.`); }
-    else if (f.id === 'tform') { if (!v('name') || !v('date')) return msg('Preencha o nome e a data.'); const link = fixUrl(v('link')); if (link === null) return msg('O link de inscrição não parece válido.'); if (v('end') && v('end') < v('date')) return msg('A data final é antes do começo.');
+    else if (f.id === 'tform') { if (!v('name') || !v('date')) return msg('Preencha o nome e a data.'); if (!DIVS.some(([k]) => f.elements['mod_' + k].checked)) return msg('Marque pelo menos uma modalidade (ex.: Simples Masculino).'); const link = fixUrl(v('link')); if (link === null) return msg('O link de inscrição não parece válido.'); if (v('end') && v('end') < v('date')) return msg('A data final é antes do começo.');
       busy(true); const imgs = []; if (S.tPoster) { msg('Enviando o cartaz…'); imgs.push(await upload(S.tPoster, 1600)); }
       let rules = null; if (S.tPdf) rules = await uploadPdf(S.tPdf, (i, n) => msg(`Enviando o regulamento… parte ${i} de ${n}`));
-      const event = {name: v('name'), date: v('date'), end: v('end'), time: '', rules, city: v('city'), place: v('place'), cats: v('cats'), fee: v('fee'), prize: v('prize'), link, vagas: Number(v('vagas')) || 0};
-      await S.db.collection('posts').add({author: S.me, kind: 'torneio', imgs, caption: v('caption'), event, created: Date.now()}); closeSheet($('#tsheet')); S.tTab = 'next'; tab('torneios'); toast('Torneio publicado!'); }
-    else if (f.id === 'insf') { const pid = f.dataset.post, cats = [...f.querySelectorAll('input[name=cat]:checked')].map(x => x.value);
-      if (f.querySelector('input[name=cat]') && !cats.length) return msg('Escolha pelo menos uma categoria.');
-      busy(true); await S.db.doc('going/' + key(pid + '__' + S.me)).set({post: pid, user: S.me, cats, created: Date.now()}); toast('Pedido enviado! Aguarde a aprovação do organizador.'); }
+      const divs = DIVS.filter(([k]) => f.elements['mod_' + k].checked).map(([k]) => ({m: k, cls: splitCats(v('cls_' + k)).slice(0, 12)})), names = divNames({divs});
+      const event = {name: v('name'), date: v('date'), end: v('end'), time: '', rules, city: v('city'), place: v('place'), divs, cats: names.join(', '), fee: v('fee'), prize: v('prize'), link, vagas: Number(v('vagas')) || 0};
+      const ref = await S.db.collection('posts').add({author: S.me, kind: 'torneio', imgs, caption: v('caption'), event, created: Date.now()});
+      if (names.length) { try { await S.db.doc('brackets/' + ref.id).set({post: ref.id, owner: S.me, cats: names.slice(0, 20).map(n => ({id: Math.random().toString(36).slice(2, 9), name: n, dup: isDup(n), players: [], draw: null, res: {}, when: {}})), apr: {}, ev: {name: event.name, date: event.date, end: event.end, place: event.place, city: event.city}, updated: Date.now()}); } catch (er) {} } closeSheet($('#tsheet')); S.tTab = 'next'; tab('torneios'); toast('Torneio publicado!'); }
+    else if (f.id === 'spf') { const pid = f.dataset.post, P0 = S.posts.find(x => x.id === pid); if (!P0 || P0.author !== S.me) return; if (!v('name')) return msg('Escreva o nome do patrocinador.');
+      busy(true); const sp = (P0.event.sponsors || []).concat([{name: v('name'), link: v('link'), logo: S.spLogo || ''}]);
+      await S.db.doc('posts/' + pid).update({event: Object.assign({}, P0.event, {sponsors: sp})}); S.spLogo = null; f.reset(); $('#splogo').textContent = '🖼️'; $('#splogot').textContent = 'Logo (PNG com fundo transparente fica melhor)'; if (brOf(pid)) setTimeout(() => mutBr(pid, () => {}), 400); toast('Patrocinador adicionado!'); }
+    else if (f.id === 'insf') { const pid = f.dataset.post, c = v('icat'), p = S.posts.find(x => x.id === pid);
+      if (!c && catNames(p || {event: {}, id: pid}).length) return msg('Escolha a categoria.');
+      const dup = isDup(c); if (dup && !S.dupWith) return msg('Escolha o seu parceiro de dupla na lista.');
+      if (dup && entriesOf(pid).some(e => e.users.includes(S.dupWith) && sameCat(e.cat, c) && e.pst !== 'no')) return msg(`${first(S.dupWith)} já está inscrito nessa categoria com outra dupla.`);
+      const g = goingRec(pid, S.me) || {}, now = Date.now(), cats = (g.cats || []).filter(x => !sameCat(x, c)).concat(c ? [c] : []), pairs = Object.assign({}, g.pairs || {}), inv = Object.assign({}, g.inv || {});
+      if (dup) { pairs[c] = S.dupWith; inv[c] = true; } else { delete pairs[c]; delete inv[c]; }
+      busy(true); await S.db.doc('going/' + key(pid + '__' + S.me)).set({post: pid, user: S.me, cats, pairs, inv, dec: g.dec || {}, at: g.at || {}, created: g.created || now});
+      const pw = S.dupWith; S.dupWith = null; S.insCat = ''; toast(dup ? `Pedido enviado para ${first(pw)} confirmar a dupla.` : 'Pedido enviado! Aguarde a aprovação do organizador.'); }
     else if (f.id === 'brf') { const pid = S.route.id, c0 = brCats(pid).find(x => x.id === S.brCat) || brCats(pid)[0], name = v('q').replace(/\s+/g, ' '); if (!c0 || !name) return; const cid = c0.id;
-      const u0 = [S.me, ...people()].find(x => nm(x).toLowerCase() === name.toLowerCase()), u = u0 && insSt(pid, u0) === 'ok' && goingRec(pid, u0) ? u0 : null;
-      if (u0 && !u) { toast(goingRec(pid, u0) ? `${first(u0)} ainda não foi aprovado. Aprove em 📋 Inscrições.` : `${first(u0)} tem conta no app: peça para tocar em Inscrever-se no torneio.`); return; }
+      const u0 = [S.me, ...people()].find(x => nm(x).toLowerCase() === name.toLowerCase()), e0 = u0 && entriesOf(pid).find(e => e.st === 'ok' && e.users.includes(u0) && (!e.cat || sameCat(e.cat, c0.name)));
+      if (u0 && !e0) { toast(goingRec(pid, u0) ? `${first(u0)} ainda não tem inscrição aprovada nesta categoria. Veja em 📋 Inscrições.` : `${first(u0)} tem conta no app: peça para tocar em Inscrever-se no torneio.`); return; }
+      if (e0) { if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (inPlayers(c, e0)) return false; c.players.push(entPlayer(e0)); })) { S.brq = ''; f.elements.q.value = ''; render(); } return; }
+      const u = null;
       if (await mutBr(pid, cs => { const c = cs.find(x => x.id === cid); if (c.players.length >= 128) { toast('Limite de 128 inscritos por categoria.'); return false; } if (c.players.some(x => (u && x.u === u) || x.n.toLowerCase() === name.toLowerCase())) { toast('Esse nome já está inscrito.'); return false; } c.players.push(u ? {n: nm(u), u} : {n: name}); })) { S.brq = ''; f.elements.q.value = ''; render(); const g = $('#brf'); if (g) g.elements.q.focus(); } }
     else if (f.id === 'brcf') { const name = v('name'), pid = f.dataset.pid, cid = f.dataset.cid; if (!name) return msg('Dê um nome para a categoria.');
       if (brCats(pid).some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== cid)) return msg('Já existe uma categoria com esse nome.');
@@ -1598,7 +1708,8 @@ function seedBrackets() { const pl = (n, u, seed) => Object.assign({n}, u ? {u} 
   c3.res = {'0_1': {a: 5, b: 3, s1: [4, 3], s2: [6, 6], w: 1, wo: false}, '0_2': {a: 2, b: 6, s1: [6, 6], s2: [2, 4], w: 0, wo: false}, '0_3': {a: 4, b: 1, s1: [6, 3], s2: [7, 6], w: 1, wo: false}, '1_0': {a: 0, b: 3, s1: [6, 6], s2: [3, 4], w: 0, wo: false}};
   c3.when = {'1_1': 'Sáb 14h · Quadra Central', '2_0': 'Dom 10h · Quadra Central'};
   const c4 = {id: 'c4', name: '4ª classe', players: [pl('Você', 'me'), pl('Mariana Costa', 'mari'), pl('Fernanda Dias', 'fe'), pl('André Souza'), pl('Ricardo Gomes')], draw: null, res: {}, when: {}};
-  MOCK.data.brackets = {t1: {post: 't1', owner: 'diego', cats: [c3, c4], apr: {rafa: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}, bruno: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}, ju: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}}, updated: Date.now()}}; }
+  const c5 = {id: 'c5', name: 'Duplas Masculinas · B', dup: true, players: [], draw: null, res: {}, when: {}};
+  MOCK.data.brackets = {t1: {post: 't1', owner: 'diego', cats: [c3, c4, c5], apr: {rafa: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}, bruno: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}, ju: {s: 'ok', at: Date.now() - 864e5, by: 'diego'}}, updated: Date.now()}}; }
 function seedDemo() {
   const D = MOCK.data = {}, now = Date.now(), day = n => dayKey(now + n * 864e5), y = (c, id, d) => ((D[c] = D[c] || {})[id] = d);
   const P = [['me', 'Você', '4ª classe', 'Residencial Bosque Azul', 'Destro'], ['rafa', 'Rafael Lima', '3ª classe', 'Residencial Bosque Azul', 'Destro'], ['mari', 'Mariana Costa', '4ª classe', 'Condomínio Vila Verde', 'Canhoto'],
@@ -1618,11 +1729,13 @@ function seedDemo() {
     y('matches', 'mt' + i, {a, b, by: a, winner: wa > sets.length - wa ? a : b, s1, s2, date: day(-ago), court: i % 3 === 0 ? 'q1' : i % 3 === 1 ? 'q2' : '', status: 'ok', created: now - ago * 864e5, confirmedAt: now - ago * 864e5 + 7200e3}); });
   y('matches', 'mpend', {a: 'bruno', b: 'me', by: 'bruno', winner: 'bruno', s1: [6, 6], s2: [4, 3], date: day(-1), court: 'q1', status: 'pending', created: now - 5 * 3600e3});
   y('posts', 't1', {author: 'diego', kind: 'torneio', imgs: [], caption: 'Chaves sorteadas na véspera. Bolas oficiais, camiseta para todos os inscritos e churrasco na final de domingo. 🎾', created: now - 2 * 864e5,
-    event: {name: 'Open de Verão Recanto', date: day(12), end: day(14), time: '08:00', city: 'Mirassol', place: 'Clube Recanto das Águas', cats: '2ª, 3ª, 4ª e 5ª classe · Duplas mistas', fee: 'R$ 120', prize: 'Troféus e kits', link: 'https://example.com/inscricao', vagas: 64}});
+    event: {name: 'Open de Verão Recanto', date: day(12), end: day(14), time: '08:00', city: 'Mirassol', place: 'Clube Recanto das Águas', cats: '3ª classe, 4ª classe, Duplas Masculinas · B', divs: [{m: 'SM', cls: ['3ª classe', '4ª classe']}, {m: 'DM', cls: ['B']}], sponsors: [{name: 'Raquete Pro Shop', link: '@raqueteproshop', logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120'><rect width='240' height='120' rx='14' fill='%23111'/><text x='120' y='72' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%23cddf3a' text-anchor='middle'>PRO SHOP</text></svg>"}, {name: 'Clínica Movimento', link: 'https://example.com', logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120'><rect width='240' height='120' rx='14' fill='%23127489'/><text x='120' y='72' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%23fff' text-anchor='middle'>MOVIMENTO</text></svg>"}, {name: 'Sorveteria Polar', link: '17999990000', logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120'><rect width='240' height='120' rx='14' fill='%23e8f4ff'/><text x='120' y='72' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%231e5aa8' text-anchor='middle'>POLAR</text></svg>"}], fee: 'R$ 120', prize: 'Troféus e kits', link: 'https://example.com/inscricao', vagas: 64}});
   y('posts', 't2', {author: 'diego', kind: 'torneio', imgs: [], caption: 'Torneio interno de duplas entre os moradores. Inscrições com a portaria ou pelo link.', created: now - 864e5,
-    event: {name: 'Duplas do Bosque Azul', date: day(26), end: day(27), time: '09:00', city: 'São José do Rio Preto', place: 'Residencial Bosque Azul', cats: 'Duplas masculinas, femininas e mistas', fee: 'R$ 60 por dupla', prize: 'Medalhas', link: '', vagas: 0}});
+    event: {name: 'Duplas do Bosque Azul', date: day(26), end: day(27), time: '09:00', city: 'São José do Rio Preto', place: 'Residencial Bosque Azul', cats: 'Duplas Masculinas, Duplas Femininas, Duplas Mistas', divs: [{m: 'DM', cls: []}, {m: 'DF', cls: []}, {m: 'DX', cls: []}], fee: 'R$ 60 por dupla', prize: 'Medalhas', link: '', vagas: 0}});
   y('posts', 't0', {author: 'diego', kind: 'torneio', imgs: [], caption: 'Obrigado a todos! Campeões: Diego (2ª) e Juliana (3ª).', created: now - 40 * 864e5, event: {name: 'Copa Primavera', date: day(-35), end: day(-34), city: 'Mirassol', place: 'Clube Recanto das Águas', cats: '2ª a 5ª classe'}});
   for (const [u, p, c] of [['rafa', 't1', '3ª classe'], ['bruno', 't1', '3ª classe'], ['ju', 't1', '3ª classe'], ['thiago', 't1', '4ª classe'], ['carla', 't1', '4ª classe'], ['fe', 't2', ''], ['mari', 't2', '']]) y('going', p + '__' + u, {post: p, user: u, cats: c ? [c] : [], created: now - 3600e3 * (u.length)});
+  { const D = 'Duplas Masculinas · B'; MOCK.data.going['t1__rafa'].cats.push(D); MOCK.data.going['t1__rafa'].pairs = {[D]: 'me'}; MOCK.data.going['t1__rafa'].inv = {[D]: true};
+    MOCK.data.going['t1__bruno'].cats.push(D); MOCK.data.going['t1__bruno'].pairs = {[D]: 'diego'}; y('going', 't1__diego', {post: 't1', user: 'diego', cats: [D], pairs: {[D]: 'bruno'}, inv: {[D]: true}, at: {[D]: now - 7200e3}, created: now - 9000e3}); }
   y('seeking', 't2__fe', {post: 't2', user: 'fe', note: 'Procuro parceira para duplas femininas (4ª classe)', created: now});
   for (const [u, p] of [['rafa', 'm_mt13'], ['bruno', 'm_mt13'], ['me', 't1'], ['mari', 'm_mt11'], ['fe', 'm_mt7']]) y('likes', p + '__' + u, {post: p, user: u, created: now - 7200e3});
   y('comments', 'c1', {post: 'm_mt13', author: 'ju', text: 'Que jogo! Tie-break no detalhe 👏', created: now - 3 * 3600e3}); y('comments', 'c2', {post: 't1', author: 'rafa', text: 'Inscrito na 3ª classe!', created: now - 20 * 3600e3});

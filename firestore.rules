@@ -48,6 +48,7 @@ service cloud.firestore {
     match /going/{id} {
       allow read: if signed();
       allow create: if signed() && data().user == me() && id == data().post + '__' + me();
+      allow update: if signed() && resource.data.user == me() && data().user == me() && data().post == resource.data.post;
       allow delete: if signed() && (resource.data.user == me() || admin());
     }
     match /saves/{id} {

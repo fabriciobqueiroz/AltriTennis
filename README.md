@@ -6,6 +6,10 @@ Feito no mesmo estilo do Poeira (feed no estilo Instagram, web + APK, Firebase n
 - **Ranking por pontos:** cada jogador lança o placar e o adversário confirma. Vitória 10 pts (+5 contra quem tinha mais pontos), derrota 2 pts se ganhou um set, 1 pt por ter jogado. Temporada por ano e ranking geral, com filtro por classe.
 - **Quadras:** qualquer pessoa cadastra a quadra do condomínio e qualquer pessoa marca horário. Cada horário só aceita uma reserva; dá para marcar "Procuro parceiro" e o jogo aparece em **Jogos abertos** para outros entrarem.
 - **Regulamento em PDF:** o organizador anexa o PDF (até 8 MB) ao divulgar o torneio, ou depois pelo post; os jogadores leem dentro do app (pdf.js em public/vendor). O PDF fica no Firestore em partes de 500 KB.
+- **Modalidades:** ao divulgar, o organizador marca Simples Masculino/Feminino e Duplas Masculinas/Femininas/Mistas com as categorias de cada uma; as categorias das chaves são criadas sozinhas.
+- **Duplas:** o jogador escolhe a categoria de duplas e procura o parceiro pelo nome; o parceiro confirma no app (faixa DUPLA no início, atividade) e só então a dupla vai para o organizador aprovar.
+- **Álbum do torneio:** ao postar foto, dá para marcar o torneio; o post do torneio mostra o álbum.
+- **Patrocinadores:** logo, nome e link (site, @instagram ou WhatsApp); aparecem no post, nas chaves, na tela cheia e no link público.
 - **Inscrições com aprovação:** o jogador toca em **Inscrever-se**, escolhe a categoria e combina o pagamento; o organizador aprova (ou recusa) em **📋 Inscrições** e quem é aprovado entra sozinho na chave da categoria.
 - **Chaves do torneio:** o organizador cria as categorias, inscreve os jogadores (com ou sem conta no app, simples ou duplas), escolhe cabeças de chave e sorteia o mata-mata, com BYEs automáticos. Lança placar, W.O. e horário de cada jogo; o vencedor avança sozinho. Esses jogos não contam no ranking.
 - **Classificados:** qualquer pessoa anuncia raquetes, tênis, roupas, bolas e equipamentos, com até 5 fotos, preço, categoria e estado (novo, seminovo, usado). Quem compra chama o vendedor no WhatsApp; o vendedor marca como vendido.
