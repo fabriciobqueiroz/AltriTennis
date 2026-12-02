@@ -284,6 +284,13 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 .spons{display:flex;gap:10px;overflow-x:auto;padding:10px 14px 12px;scrollbar-width:none}.spons::-webkit-scrollbar{display:none}
 .sp{flex:none;display:grid;justify-items:center;gap:4px;width:92px;border:0;background:none;padding:0;color:var(--ink)}.sp .lg{width:92px;height:62px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}.sp .lg img{max-width:84%;max-height:80%;object-fit:contain}.sp .lg span{font:800 15px var(--C);color:#123}.sp small{font-size:11.5px;color:var(--soft);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sphd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0;font:800 13px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}.sphd button{border:0;background:none;color:var(--acc);font-weight:700;font-size:13px;text-transform:none;letter-spacing:0}
+.frm{background:linear-gradient(160deg,#0f3a44,#127489);padding:0 10px 10px}
+.frt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 2px;text-align:left;color:#fff}.frt img{width:34px;height:34px;flex:none}.frt b{display:block;font:800 19px/1.05 var(--C);letter-spacing:.01em}.frt small{display:block;color:#cfe3e1;font-size:12px;margin-top:2px}
+.frm .media{border-radius:12px;overflow:hidden}.frm + .dots{background:#127489;margin:0;padding:0 0 4px}
+.frb{display:flex;align-items:center;gap:8px;padding:10px 2px 0}.frl{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.frl::-webkit-scrollbar{display:none}.frb .lb{flex:none;font:800 10.5px Barlow,system-ui,sans-serif;letter-spacing:.12em;color:#cddf3a;text-transform:uppercase}
+.frb .lg{flex:none;width:62px;height:38px;border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden}.frb .lg img{max-width:86%;max-height:78%;object-fit:contain}.frb .lg span{font:800 11px var(--C);color:#123}
+.frb .sh{margin-left:auto;flex:none;border:0;border-radius:99px;background:#cddf3a;color:#17200a;font-weight:800;font-size:12.5px;padding:7px 12px}
+.frv{position:fixed;inset:0;z-index:31;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px)}.frv[hidden]{display:none}.frv img{max-width:100%;max-height:78vh;border-radius:8px}.frv p{color:#ddd;margin:0;text-align:center;font-size:14px}
 .story{position:fixed;inset:0;z-index:12;background:#000;color:#fff;display:flex;justify-content:center}
 .story[hidden]{display:none}
 .sw{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
@@ -379,6 +386,7 @@ nav .plus{opacity:1}nav .plus svg{background:var(--acc);color:var(--on);border-r
 
 <div class="pdfv" id="pdfv" hidden><header><b id="pdft">Regulamento</b><a id="pdfdl" hidden>Baixar</a><button class="ib" style="color:#fff" data-act="pdfclose" aria-label="Fechar">✕</button></header><div class="pages" id="pdfpages"></div></div>
 <input type="file" accept="application/pdf,.pdf" id="rpdf" hidden>
+<div class="frv" id="frv" hidden><img id="frvimg" alt="Foto com moldura do torneio"><p>Toque e segure na imagem para salvar ou compartilhar.</p><button class="btn" data-act="frclose">Fechar</button></div>
 <div class="sheet" id="ssheet" hidden><div class="sbox" id="sbox"></div></div>
 <div class="sheet" id="csheet" hidden><div class="sbox">
   <div class="grab"></div><h2>Comentários</h2>
@@ -642,6 +650,12 @@ const inscOpen = ev => { const t = new Date(ev.date + 'T' + (ev.time || '00:00')
 function media(p) {
   const imgs = imgsOf(p), ev = isEv(p) ? p.event : null;
   const b = S.burst && S.burst.id === p.id && Date.now() - S.burst.t < 900 ? `<div class="burst">${HEARTFILL}</div>` : '';
+  const T = !ev && p.tour ? S.posts.find(x => x.id === p.tour && isEv(x)) : null;
+  if (imgs.length && T) { const e = T.event, sp = e.sponsors || [];
+    return `<div class="frm"><button class="frt" data-act="album" data-id="${esc(T.id)}"><img src="logo-512.png" alt=""><span><b>${esc(e.name)}</b><small>${esc([fdate(e.date) + (e.end && e.end !== e.date ? ' a ' + fdate(e.end) : ''), e.place || e.city].filter(Boolean).join(' · '))}</small></span></button>`
+      + `<div class="media" data-dbl="${esc(p.id)}"><div class="car" data-id="${esc(p.id)}">${imgs.map(i => `<img ${src(i)} alt="" loading="lazy" draggable="false">`).join('')}</div>${imgs.length > 1 ? `<span class="cnt">1/${imgs.length}</span><button class="cbtn l" data-act="cprev" aria-label="Anterior">‹</button><button class="cbtn r" data-act="cnext" aria-label="Próxima">›</button>` : ''}${b}</div>`
+      + `<div class="frb"><div class="frl">${sp.length ? `<span class="lb">Patrocínio</span>${sp.map((s, i) => `<button class="lg" style="border:0;padding:0" data-act="splink" data-id="${esc(T.id)}" data-i="${i}">${spLogo(s)}</button>`).join('')}` : '<span class="lb">Altri Tennis</span>'}</div><button class="sh" data-act="frshare" data-id="${esc(p.id)}">⤴ Compartilhar</button></div></div>
+    ${imgs.length > 1 ? `<div class="dots">${imgs.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`; }
   if (imgs.length) return `<div class="media" data-dbl="${esc(p.id)}"><div class="car" data-id="${esc(p.id)}">${imgs.map(i => `<img ${src(i)} alt="" loading="lazy" draggable="false">`).join('')}</div>
     ${imgs.length > 1 ? `<span class="cnt">1/${imgs.length}</span><button class="cbtn l" data-act="cprev" aria-label="Anterior">‹</button><button class="cbtn r" data-act="cnext" aria-label="Próxima">›</button>` : ''}${b}</div>
     ${imgs.length > 1 ? `<div class="dots">${imgs.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`;
@@ -677,7 +691,6 @@ function postCard(p) {
     ${p.author !== S.me && !isFol(p.author) ? `<button class="btn sm ghost" data-act="follow" data-uid="${esc(p.author)}">Seguir</button>` : ''}
     <button class="ib" data-act="menu" data-id="${esc(p.id)}" aria-label="Opções">${I.dots}</button></header>
   ${S.menu === p.id ? `<div class="menu">${p.author === S.me ? `<button data-act="editcap" data-id="${esc(p.id)}">Editar legenda</button>${ev ? `<button data-act="editlink" data-id="${esc(p.id)}">${p.event.link ? 'Editar link de inscrição' : 'Adicionar link de inscrição'}</button>` : ''}` : `<button data-act="report" data-id="${esc(p.id)}">Denunciar</button><button data-act="block" data-uid="${esc(p.author)}">Bloquear ${esc(first(p.author))}</button>`}${canDel ? `<button class="danger" data-act="del" data-id="${esc(p.id)}">Excluir</button>` : ''}<button data-act="menu" data-id="">Cancelar</button></div>` : ''}
-  ${!ev && p.tour && S.posts.some(x => x.id === p.tour) ? `<button class="tchip" data-act="album" data-id="${esc(p.tour)}">🏆 ${esc(S.posts.find(x => x.id === p.tour).event.name)} · álbum</button>` : ''}
   ${media(p)}
   ${ev ? evStrip(p) + (S.editLink === p.id ? `<form class="lform form" style="padding:10px 12px;background:var(--tint)" data-post="${esc(p.id)}"><input type="text" name="link" placeholder="https://… (vazio remove)" value="${esc(p.event.link || '')}" inputmode="url"><button class="btn sm">Salvar link</button></form>` : '') + navBar(p.event.place, p.event.city, 'Local do torneio') + wxBar(p.event.city, p.event.date, 'do torneio') + rulesBar(p) + brBar(p) + albumBar(p) + spBar(p) : ''}
   ${actsRow(p.id)}
@@ -838,6 +851,31 @@ function spGo(s) { const l = String(s.link || '').trim(); if (!l) return; const 
   if (/^@/.test(l) || /^instagram\.com/i.test(l)) { const u = 'https://instagram.com/' + l.replace(/^@|^(https?:\/\/)?(www\.)?instagram\.com\//i, ''); window.open(u, '_blank'); return; }
   if (!/[a-z]/i.test(l) && dg.length >= 10) { openWa(`Olá! Vi a ${s.name} como patrocinadora de um torneio no Altri Tennis.`, dg); return; }
   const u = fixUrl(l); if (u) { if (NATIVE) location.href = u; else window.open(u, '_blank'); } }
+
+/* ---------- foto com moldura do torneio (imagem para compartilhar) ---------- */
+const loadI = u => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = u; });
+function fitText(x, s, max, size, font) { let z = size; x.font = `${font} ${z}px ${FONTC}`; while (x.measureText(s).width > max && z > 20) { z -= 2; x.font = `${font} ${z}px ${FONTC}`; } if (x.measureText(s).width > max) { while (s.length > 3 && x.measureText(s + '…').width > max) s = s.slice(0, -1); s += '…'; } return s; }
+const FONTC = '"Barlow Condensed","Arial Narrow",system-ui,sans-serif';
+function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+async function framedImage(p, idx) {
+  const T = S.posts.find(x => x.id === p.tour), e = T.event, sp = (e.sponsors || []).slice(0, 5), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  try { await document.fonts.ready; } catch (er) {}
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0f3a44'); g.addColorStop(1, '#127489'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  try { x.drawImage(await loadI('logo-512.png'), 44, 46, 112, 112); } catch (er) {}
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; const nm1 = fitText(x, e.name, W - 230, 64, '800'); x.fillText(nm1, 180, 104);
+  x.fillStyle = '#cfe3e1'; const ln2 = fitText(x, [fdate(e.date) + (e.end && e.end !== e.date ? ' a ' + fdate(e.end) : ''), e.place || e.city].filter(Boolean).join(' · '), W - 230, 34, '600'); x.fillText(ln2, 180, 150);
+  const top = 196, bh = sp.length ? 1000 : 1080, bx = 40, bw = W - 80;
+  const ph = await loadI(await getImg(imgsOf(p)[idx] || imgsOf(p)[0])), r = Math.max(bw / ph.width, bh / ph.height), sw = bw / r, sh = bh / r;
+  x.save(); rrect(x, bx, top, bw, bh, 26); x.clip(); x.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) / 2, sw, sh, bx, top, bw, bh); x.restore();
+  if (sp.length) { x.fillStyle = '#cddf3a'; x.font = `800 26px ${FONTC}`; const lb = 'PATROCÍNIO'; x.fillText(lb, (W - x.measureText(lb).width) / 2, top + bh + 44);
+    const bw2 = 176, bh2 = 92, gap = 18, tot = sp.length * bw2 + (sp.length - 1) * gap; let px = (W - tot) / 2; const py = top + bh + 62;
+    for (const s of sp) { x.fillStyle = '#fff'; rrect(x, px, py, bw2, bh2, 16); x.fill();
+      if (s.logo) { try { const im = await loadI(s.logo), k = Math.min((bw2 - 24) / im.width, (bh2 - 18) / im.height); x.drawImage(im, px + (bw2 - im.width * k) / 2, py + (bh2 - im.height * k) / 2, im.width * k, im.height * k); } catch (er) {} }
+      else { x.fillStyle = '#123'; const tt = fitText(x, s.name, bw2 - 16, 28, '800'); x.fillText(tt, px + (bw2 - x.measureText(tt).width) / 2, py + 58); }
+      px += bw2 + gap; } }
+  else { x.fillStyle = '#cddf3a'; x.font = `800 30px ${FONTC}`; const lb = 'ALTRI TENNIS'; x.fillText(lb, (W - x.measureText(lb).width) / 2, top + bh + 46); }
+  return c;
+}
 
 /* ---------- chaves do torneio (mata-mata) ---------- */
 const brOf = pid => S.brackets.find(b => b.id === pid);
@@ -1433,6 +1471,12 @@ document.addEventListener('click', async e => {
     case 'brfull': S.brFull = !S.brFull; render(); break;
     case 'album': if (S.route.t !== 'album' || S.route.id !== id) go({t: 'album', id}); break;
     case 'albumadd': openFoto(id); break;
+    case 'frclose': $('#frv').hidden = true; $('#frvimg').removeAttribute('src'); break;
+    case 'frshare': { const p = S.posts.find(x => x.id === id); if (!p || !p.tour) break; const car = document.querySelector(`.car[data-id="${CSS.escape(id)}"]`), idx = car ? Math.round(car.scrollLeft / Math.max(1, car.clientWidth)) : 0; toast('Preparando a foto com moldura…');
+      try { const c = await framedImage(p, idx), blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)), T = S.posts.find(x => x.id === p.tour), fl = new File([blob], 'altri-tennis-' + id + '.jpg', {type: 'image/jpeg'});
+        if (navigator.canShare && navigator.canShare({files: [fl]})) { try { await navigator.share({files: [fl], text: `${T.event.name} 🎾 #AltriTennis`}); break; } catch (er) { if (er && er.name === 'AbortError') break; } }
+        $('#frvimg').src = c.toDataURL('image/jpeg', .9); $('#frv').hidden = false; }
+      catch (er) { toast('Não foi possível montar a imagem.'); } break; }
     case 'spedit': spSheet(id); break;
     case 'splink': { const P0 = S.posts.find(x => x.id === id), sp = ((P0 && P0.event.sponsors) || (S.pub && S.pub.d && S.pub.d.ev && S.pub.d.ev.sponsors) || (brOf(id) && brOf(id).ev && brOf(id).ev.sponsors) || [])[Number(t.dataset.i)]; if (sp) spGo(sp); break; }
     case 'spdel': { const P0 = S.posts.find(x => x.id === id); if (!P0 || P0.author !== S.me) break; const sp = (P0.event.sponsors || []).filter((_, i) => i !== Number(t.dataset.i));

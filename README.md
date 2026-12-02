@@ -9,6 +9,7 @@ Feito no mesmo estilo do Poeira (feed no estilo Instagram, web + APK, Firebase n
 - **Modalidades:** ao divulgar, o organizador marca Simples Masculino/Feminino e Duplas Masculinas/Femininas/Mistas com as categorias de cada uma; as categorias das chaves são criadas sozinhas.
 - **Duplas:** o jogador escolhe a categoria de duplas e procura o parceiro pelo nome; o parceiro confirma no app (faixa DUPLA no início, atividade) e só então a dupla vai para o organizador aprovar.
 - **Álbum do torneio:** ao postar foto, dá para marcar o torneio; o post do torneio mostra o álbum.
+- **Foto com moldura:** foto marcada num torneio aparece numa moldura com nome, data e local do torneio em cima e os patrocinadores embaixo; o botão Compartilhar gera a imagem 1080×1350 pronta para Instagram/WhatsApp.
 - **Patrocinadores:** logo, nome e link (site, @instagram ou WhatsApp); aparecem no post, nas chaves, na tela cheia e no link público.
 - **Inscrições com aprovação:** o jogador toca em **Inscrever-se**, escolhe a categoria e combina o pagamento; o organizador aprova (ou recusa) em **📋 Inscrições** e quem é aprovado entra sozinho na chave da categoria.
 - **Chaves do torneio:** o organizador cria as categorias, inscreve os jogadores (com ou sem conta no app, simples ou duplas), escolhe cabeças de chave e sorteia o mata-mata, com BYEs automáticos. Lança placar, W.O. e horário de cada jogo; o vencedor avança sozinho. Esses jogos não contam no ranking.
