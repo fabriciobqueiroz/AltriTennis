@@ -581,6 +581,8 @@ const upcoming = b => !isPast(b.date, b.time) || (b.date === dayKey() && hm2m(b.
 const inBk = b => (b.players || []).includes(S.me) || b.user === S.me;
 const spots = b => Math.max(0, (Number(b.need) || 2) - (b.players || []).length);
 const freeToday = c => { const d = dayKey(); return slotsOf(c).filter(t => !isPast(d, t) && !bookingAt(c.id, d, t)).length; };
+const nextFree = c => { for (let i = 0; i < 14; i++) { const d = dayKey(Date.now() + i * 864e5), s = slotsOf(c).find(t => !isPast(d, t) && !bookingAt(c.id, d, t)); if (s) return {d, s}; } return null; };
+const freeLabel = c => { const f = freeToday(c); if (f) return f + (f === 1 ? ' horário livre hoje' : ' horários livres hoje'); const d0 = dayKey(), left = slotsOf(c).some(t => !isPast(d0, t)), nx = nextFree(c), nxs = nx ? `próximo livre: ${dayWord(nx.d).toLowerCase()} às ${nx.s}` : 'sem horários livres nos próximos dias'; return left ? 'Lotada hoje · ' + nxs : nxs.charAt(0).toUpperCase() + nxs.slice(1); };
 const fmtL = b => Number(b.need) === 4 ? 'Duplas' : 'Simples';
 const confOf = (b, u) => (((b.conf || {})[u]) || {}).s || '';
 const invPending = () => S.bookings.filter(b => b.user !== S.me && (b.invited || []).includes(S.me) && (b.players || []).includes(S.me) && !confOf(b, S.me) && upcoming(b) && !isBlocked(b.user)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -729,7 +731,7 @@ function quadras() {
   const q = (S.cq || '').toLowerCase(), l = S.courts.filter(c => !q || [c.name, c.condo, c.city].join(' ').toLowerCase().includes(q)).sort((a, b) => (a.condo || '').localeCompare(b.condo || '', 'pt-BR') || a.name.localeCompare(b.name, 'pt-BR'));
   return notes() + tabs + `<form class="srch" id="cqf"><input type="search" name="q" placeholder="Buscar condomínio ou quadra" autocomplete="off"></form>
   <div class="pbtns" style="padding-top:8px"><button class="btn ghost" data-act="qnew">+ Cadastrar quadra</button></div>
-  ${l.length ? l.map(c => { const f = freeToday(c); return `<button class="qcard" data-act="court" data-id="${esc(c.id)}">${c.cover ? `<img class="qimg" ${src(c.cover)} alt="">` : '<span class="qimg">🎾</span>'}<span class="info"><h3>${esc(c.name)}</h3><p>${esc([c.condo, c.city].filter(Boolean).join(' · '))}</p><p>${esc([c.surface, c.lights ? 'Iluminada' : ''].filter(Boolean).join(' · '))} · <span class="free">${f ? f + (f === 1 ? ' horário livre hoje' : ' horários livres hoje') : 'Lotada hoje'}</span></p></span><span style="color:var(--soft)">›</span></button>`; }).join('')
+  ${l.length ? l.map(c => { const f = freeToday(c); return `<button class="qcard" data-act="court" data-id="${esc(c.id)}">${c.cover ? `<img class="qimg" ${src(c.cover)} alt="">` : '<span class="qimg">🎾</span>'}<span class="info"><h3>${esc(c.name)}</h3><p>${esc([c.condo, c.city].filter(Boolean).join(' · '))}</p><p>${esc([c.surface, c.lights ? 'Iluminada' : ''].filter(Boolean).join(' · '))} · <span class="free">${esc(freeLabel(c))}</span></p></span><span style="color:var(--soft)">›</span></button>`; }).join('')
     : emptyBox('Nenhuma quadra ainda', 'Cadastre a quadra do seu condomínio para a turma marcar horário.', 'Cadastrar quadra', 'qnew')}`;
 }
 function bkRow(b) {
