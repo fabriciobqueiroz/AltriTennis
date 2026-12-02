@@ -91,6 +91,12 @@ service cloud.firestore {
       allow update: if signed() && resource.data.author == me() && data().author == me() && data().title is string && data().title.size() > 0 && data().title.size() <= 80 && data().imgs is list && data().imgs.size() <= 5;
       allow delete: if signed() && (resource.data.author == me() || admin());
     }
+    match /live/{id} {
+      allow read: if true;
+      allow create: if signed() && data().ed is list && data().ed.size() <= 8 && me() in data().ed && data().pts is string && data().pts.size() <= 1000;
+      allow update: if signed() && me() in resource.data.ed && data().ed == resource.data.ed && data().post == resource.data.post && data().pts is string && data().pts.size() <= 1000;
+      allow delete: if signed() && (me() in resource.data.ed || admin());
+    }
     match /brackets/{id} {
       allow read: if true;
       allow create, update: if signed() && data().post == id && data().cats is list && data().cats.size() <= 20 && (admin() || (org() && get(/databases/$(database)/documents/posts/$(id)).data.author == me()));
