@@ -1386,8 +1386,12 @@ function prevStory() { if (SV.i > 0) SV.i--; else if (SV.u > 0) { SV.u--; SV.i =
 function closeStory() { clearTimeout(SV.tm); $('#story').hidden = true; }
 
 /* ---------- painéis ---------- */
+/* iPhone: depois que o teclado fecha, o Safari pode deixar a barra de baixo no meio da tela; força o reposicionamento */
+const vvFix = () => { const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; const y = window.scrollY; window.scrollTo(window.scrollX, y + 1); requestAnimationFrame(() => window.scrollTo(window.scrollX, y)); };
+document.addEventListener('focusout', () => setTimeout(vvFix, 150));
+if (window.visualViewport) { let vvh = visualViewport.height; visualViewport.addEventListener('resize', () => { if (visualViewport.height > vvh + 80) setTimeout(vvFix, 80); vvh = visualViewport.height; }); }
 function showSheet(id) { const sh = $('#' + id); sh.hidden = false; const m = sh.querySelector('.msg'); if (m) m.textContent = ''; }
-function closeSheet(sh) { sh.hidden = true; const b = sh.querySelector('.sbox'); if (b) { b.style.transform = ''; b.classList.remove('drag', 'back'); } if (sh.id === 'csheet') S.cpost = null; if (sh.id === 'ssheet') S.sheetFn = null; }
+function closeSheet(sh) { const ae = document.activeElement; if (ae && sh.contains(ae) && ae.blur) ae.blur(); sh.hidden = true; const b = sh.querySelector('.sbox'); if (b) { b.style.transform = ''; b.classList.remove('drag', 'back'); } if (sh.id === 'csheet') S.cpost = null; if (sh.id === 'ssheet') S.sheetFn = null; }
 function openS(fn) { S.sheetFn = fn; fn(); showSheet('ssheet'); loadImgs($('#sbox')); }
 function kindsSheet() { openS(() => { $('#sbox').innerHTML = `<div class="grab"></div><h2>O que você quer fazer?</h2><div class="kinds">
   <button data-act="newfoto"><span class="e">📸</span><span><b>Postar foto</b><small>Do jogo, da turma, da quadra</small></span></button>
